@@ -1,6 +1,6 @@
 {
   "name": "turbo-studio",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Zero-dependency, model-agnostic, AIGC-first video script and director-level production spec Skill (short-to-long form, zh/en/bilingual)",
   "author": {
     "name": "XuanWeiHo"

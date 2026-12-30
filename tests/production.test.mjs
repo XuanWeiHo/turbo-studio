@@ -6,8 +6,9 @@ import os from "node:os";
 import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
 import { ingestContent } from "../skills/turbo-studio/scripts/lib/ingest.mjs";
-import { lockHash } from "../skills/turbo-studio/scripts/lib/hashes.mjs";
-import { validateSpec } from "../skills/turbo-studio/scripts/lib/validate.mjs";
+import { computePhaseHashes, lockHash } from "../skills/turbo-studio/scripts/lib/hashes.mjs";
+import { validateForRender, validateSpec } from "../skills/turbo-studio/scripts/lib/validate.mjs";
+import { renderSpecMarkdown } from "../skills/turbo-studio/scripts/lib/render.mjs";
 
 const fixture = name => JSON.parse(fs.readFileSync(new URL("./fixtures/" + name + ".json", import.meta.url)));
 const has = (items, id) => items.some(f => f.rule_id === id);
@@ -129,7 +130,7 @@ test("legacy ack migration groups visual paths, follows ID on insert and rejects
   assert.ok(has((await validateSpec(s)).hardErrors, "ACK"));
 });
 
-test("freeze first image, detect under-declared relocation, permit a single fast beat and check alternate read", async () => {
+test("freeze first image, permit a single fast beat and check alternate read", async () => {
   const s = fixture("01-zh-commercial");
   const sh = s.shots[0];
   sh.duration_sec = 1.2;
@@ -137,15 +138,14 @@ test("freeze first image, detect under-declared relocation, permit a single fast
   sh.motion_spec.action_delta = "指尖轻敲木边。";
   let report = await validateSpec(s);
   assert.ok(!has(report.hardErrors, "BEATS") && !has(report.advisories, "HOOK_PACE"));
-  for (const rule of ["META", "DOOR", "KEYFRAME_MOTION", "ACTION_LOAD"]) assert.ok(!has(report.reviewRequired, rule));
+  for (const rule of ["META", "DOOR", "KEYFRAME_MOTION"]) assert.ok(!has(report.reviewRequired, rule));
   sh.motion_spec.action_beats = 2;
   assert.ok(has((await validateSpec(s)).reviewRequired, "BEATS"));
   sh.motion_spec.action_beats = 1;
   sh.keyframe_spec = "他打开锁扣，然后抽出扳手。";
-  sh.motion_spec.action_delta = "手指划过钢丝，抽出黄铜扳手拧进四分之一圈，随后双手按压铝圈，再拨动校圆台上的铝圈。";
   s.hook_variants[0].translation = "A very long alternate opening line that could never fit in the available three seconds.";
   report = await validateSpec(s);
-  assert.ok(has(report.reviewRequired, "KEYFRAME_MOTION") && has(report.reviewRequired, "ACTION_LOAD"));
+  assert.ok(has(report.reviewRequired, "KEYFRAME_MOTION"));
   assert.ok(has(report.advisories, "HOOK_PACE"));
 });
 
@@ -297,52 +297,132 @@ test("published critic examples parse under the live contract and each lens stay
   }
 });
 
-test("model-agnostic capabilities envelope, unpinned neutral shot duration, and Q4-2026 structural hazards", async () => {
+test("model-agnostic capabilities envelope, deterministic boundaries, and convergence regressions", async t => {
+  const { call, write } = run(t);
   const s = fixture("01-zh-commercial");
-  // 1. Neutral unpinned mode allows >15s single-pass takes without hardcoded SHOT_CAP
+  // 1. Neutral unpinned mode allows >15s single-pass takes with internal timing notes & multiple actions
   s.shots[3].duration_sec = 23;
   s.shots[3].end_sec = 40;
+  s.shots[3].motion_spec.action_delta = "第2秒提起手冲壶，第6秒缓缓注水，第10秒收壶放下，第14秒端起陶瓷杯轻抿。";
+  s.shots[3].motion_spec.action_beats = 4;
   s.target_duration_sec = 40;
   let r = await validateSpec(s);
   assert.equal(r.ok, true, JSON.stringify(r.hardErrors.concat(r.reviewRequired)));
   assert.equal(r.metrics.max_shot_sec, null);
 
-  // 2. Explicit capabilities.max_shot_sec and warn_shot_sec work without vendor coupling
-  s.capabilities = { max_shot_sec: 30, warn_shot_sec: 20, audio_mode: "native" };
+  // 2. Explicit 5-key numeric capabilities work, empty/{null} preserves concept hash, non-empty cascades stale
+  const baseHashes = computePhaseHashes(s);
+  s.capabilities = {};
+  assert.deepEqual(computePhaseHashes(s), baseHashes);
+  s.capabilities = { max_shot_sec: null, warn_shot_sec: null };
+  assert.deepEqual(computePhaseHashes(s), baseHashes);
+
+  s.capabilities = { max_shot_sec: 30, warn_shot_sec: 20, min_beat_sec: 1.5, en_wpm: 120 };
+  const capHashes = computePhaseHashes(s);
+  assert.notEqual(capHashes.concept, baseHashes.concept);
+  assert.notEqual(capHashes.assets, baseHashes.assets);
+  assert.notEqual(capHashes.shots, baseHashes.shots);
   r = await validateSpec(s);
   assert.equal(r.ok, true);
   assert.ok(has(r.advisories, "LONG_SHOT"));
-  assert.ok(has(r.advisories, "NATIVE_AUDIO_MIX"));
+  assert.equal(r.metrics.en_wpm, 120);
+  const mdCap = renderSpecMarkdown(s, r);
+  assert.match(mdCap, /管线能力配置 \(capabilities\)/);
+  assert.match(mdCap, /重抽预警: 20\.0s/);
+
+  // Removed audio_mode must be rejected by closed schema
+  s.capabilities = { audio_mode: "native" };
+  assert.ok(has((await validateSpec(s)).hardErrors, "SCHEMA"));
 
   s.capabilities = { max_shot_sec: 18 };
   assert.ok(has((await validateSpec(s)).hardErrors, "SHOT_CAP"));
   s.capabilities = null;
 
-  // 3. Anti-ghost-subtitle & unbranded-prop locks pass NEGATIVE & IN_SCENE_TEXT
+  // 3. Anti-ghost-subtitle & unbranded-prop locks pass NEGATIVE cleanly
   s.shots[0].keyframe_spec += " 画面无字幕、无水印，哑光机身无外露标志，no subtitles, no on-screen text, without logos.";
   assert.equal((await validateSpec(s)).ok, true);
 
-  // 4. INTERNAL_CUT, IN_SCENE_TEXT (with empty overlays), MULTI_SPEAKER_LIP, MULTI_SUBJECT_STAGING
-  const sCut = fixture("01-zh-commercial");
-  sCut.shots[0].motion_spec.action_delta += " 随后镜头切到客厅全景。";
-  assert.ok(has((await validateSpec(sCut)).reviewRequired, "INTERNAL_CUT"));
-
-  const sTxt = fixture("01-zh-commercial");
-  sTxt.shots[0].overlays = [];
-  sTxt.shots[0].keyframe_spec += " 台面立牌写着“静享都市清晨每一刻”并印有二维码。";
-  assert.ok(has((await validateSpec(sTxt)).reviewRequired, "IN_SCENE_TEXT"));
-
-  const sMulti = fixture("02-en-dramatic");
-  sMulti.shots[1].staging = null;
-  sMulti.shots[1].keyframe_spec = "Medium two-shot of Arthur and Maya conversing in the coastal rain.";
-  sMulti.shots[1].dialogue.push({
+  // 4. dialogue[].start_sec/end_sec L1 TIMELINE (3 branches) + single-line SPEECH + MULTI_SPEAKER_LIP off-frame anti-FP
+  const sDlg = fixture("02-en-dramatic");
+  const line0 = sDlg.shots[1].dialogue[0];
+  line0.start_sec = 4.5;
+  assert.ok(has((await validateSpec(sDlg)).hardErrors, "TIMELINE"), "unpaired dialogue.start_sec must trigger TIMELINE");
+  line0.end_sec = 4.2;
+  assert.ok(has((await validateSpec(sDlg)).hardErrors, "TIMELINE"), "inverted dialogue window must trigger TIMELINE");
+  line0.start_sec = 1.0;
+  line0.end_sec = 2.0;
+  assert.ok(has((await validateSpec(sDlg)).hardErrors, "TIMELINE"), "out-of-shot dialogue window must trigger TIMELINE");
+  // Fake tiny 0.1s window inside shot [4.5, 11.0] must fail L1 SPEECH
+  line0.start_sec = 5.0;
+  line0.end_sec = 5.1;
+  assert.ok(has((await validateSpec(sDlg)).hardErrors, "SPEECH"), "tiny fake dialogue window must trigger L1 SPEECH");
+  // Valid window + second visible speaker without timestamps triggers MULTI_SPEAKER_LIP
+  line0.start_sec = 4.8;
+  line0.end_sec = 7.8;
+  sDlg.shots[1].dialogue.push({
     speaker: "CHAR_MAYA",
     text: "Wait a second.",
     is_off_frame: false,
     mouth_visible: true,
     delivery_cues: "quiet",
   });
-  const rMulti = await validateSpec(sMulti);
-  assert.ok(has(rMulti.reviewRequired, "MULTI_SUBJECT_STAGING"));
-  assert.ok(has(rMulti.reviewRequired, "MULTI_SPEAKER_LIP"));
+  assert.ok(has((await validateSpec(sDlg)).reviewRequired, "MULTI_SPEAKER_LIP"));
+  // Overlapping off-frame lines must NOT trigger MULTI_SPEAKER_LIP
+  const sOff = fixture("02-en-dramatic");
+  sOff.shots[1].dialogue = [
+    { speaker: "CHAR_ARTHUR", text: "Hold on.", is_off_frame: true, mouth_visible: false, delivery_cues: "off", start_sec: 4.8, end_sec: 6.2 },
+    { speaker: "CHAR_MAYA", text: "Almost.", is_off_frame: true, mouth_visible: false, delivery_cues: "off", start_sec: 5.5, end_sec: 6.8 },
+  ];
+  assert.ok(!has((await validateSpec(sOff)).reviewRequired, "MULTI_SPEAKER_LIP"));
+
+  // 5. Cross-source capabilities + _example: warn_shot_sec > max_shot_sec clamped & renderSection/EX_BUDGET aligned
+  const ex = fixture("07-example-template-handheld");
+  ex.capabilities = { max_shot_sec: 30, warn_shot_sec: 20 };
+  const rClamp = await validateSpec(ex);
+  assert.equal(rClamp.metrics.max_shot_sec, 10);
+  assert.equal(rClamp.metrics.warn_shot_sec, null);
+
+  ex.capabilities = { max_shot_sec: 8, zh_cps: 3.5 };
+  const { report: rTight, templateSection: exSec } = await validateForRender(ex);
+  const mdTight = renderSpecMarkdown(ex, rTight, exSec);
+  assert.equal(rTight.metrics.max_shot_sec, 8);
+  assert.equal(rTight.metrics.zh_cps, 3.5);
+  assert.match(exSec, /单镜上限 `8s`/);
+  assert.match(exSec, /× 3\.5 字\/秒/);
+  assert.match(mdTight, /单镜上限: 8\.0s/);
+
+  // 6. Template thresholds.warn_shot_sec & min_beat_sec (including warn > max rejection & View 1 display)
+  write("tpl-ok.mjs", `
+    export const meta = { id: "tpl-ok", name: "T", version: "1.0.0", description: "d" };
+    export const paramsSchema = {};
+    export function compile() { return { thresholds: { max_shot_sec: 20, warn_shot_sec: 12, min_beat_sec: 1.5 } }; }
+    export function validate() { return { hardErrors: [], reviewRequired: [], advisories: [] }; }
+  `);
+  write("tpl-bad.mjs", `
+    export const meta = { id: "tpl-bad", name: "B", version: "1.0.0", description: "d" };
+    export const paramsSchema = {};
+    export function compile() { return { thresholds: { max_shot_sec: 10, warn_shot_sec: 15 } }; }
+    export function validate() { return { hardErrors: [], reviewRequired: [], advisories: [] }; }
+  `);
+  const badComp = call(2, "template", "compile", "--template", "./tpl-bad.mjs");
+  assert.equal(badComp.command, "template compile");
+  assert.match(badComp.error.message, /warn_shot_sec cannot exceed max_shot_sec/);
+
+  const okSpec = fixture("01-zh-commercial");
+  okSpec.active_template = { ref: "./tpl-ok.mjs", params: {} };
+  write("tpl-spec.json", okSpec);
+  const okRender = call(0, "render", "tpl-spec.json", "--out", "tpl-spec.md");
+  assert.equal(okRender.report.metrics.warn_shot_sec, 12);
+  assert.equal(okRender.report.metrics.min_beat_sec, 1.5);
+  const okMd = fs.readFileSync(okRender.outPath, "utf8");
+  assert.match(okMd, /重抽预警: 12\.0s｜最小拍长: 1\.5s/);
+
+  // 7. CLI exit-2 JSON error envelope labels critic subcommands accurately + criticPacket omits capabilities
+  const badCritic = call(2, "critic", "check", "nonexistent.json", "r.md");
+  assert.equal(badCritic.command, "critic check");
+  const { criticPacket } = await import("../skills/turbo-studio/scripts/lib/workflow.mjs");
+  const sCapPkt = fixture("01-zh-commercial");
+  sCapPkt.capabilities = { max_shot_sec: 30 };
+  const pkt = criticPacket(sCapPkt, "静音测试");
+  assert.equal("capabilities" in pkt.spec, false);
 });

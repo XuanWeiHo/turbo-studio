@@ -1,6 +1,6 @@
 {
   "name": "turbo-studio",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Zero-dependency, model-agnostic, AIGC-first video script and production spec engine",
   "license": "MIT",
   "repository": "https://github.com/XuanWeiHo/turbo-studio",

@@ -666,11 +666,11 @@ export async function runSelftest() {
       assert(hasRule(r4.hardErrors, "SCHEMA", "visual_spine"), "from_script missing visual_spine must trigger SCHEMA");
 
       const s5 = makeBaseScratchSpec();
-      s5.capabilities = { max_shot_sec: 20, warn_shot_sec: 25, audio_mode: "invalid_mode", rogue_cap: true };
+      s5.capabilities = { max_shot_sec: 20, warn_shot_sec: 25, audio_mode: "native", rogue_cap: true };
       const r5 = await validateSpec(s5);
       assert(hasRule(r5.hardErrors, "SCHEMA", "capabilities.rogue_cap"), "unknown capabilities key must trigger SCHEMA");
+      assert(hasRule(r5.hardErrors, "SCHEMA", "capabilities.audio_mode"), "removed audio_mode key must be rejected as unknown by SCHEMA");
       assert(hasRule(r5.hardErrors, "SCHEMA", "capabilities.warn_shot_sec"), "warn_shot_sec > max_shot_sec must trigger SCHEMA");
-      assert(hasRule(r5.hardErrors, "SCHEMA", "capabilities.audio_mode"), "invalid audio_mode must trigger SCHEMA");
     });
 
     await testCase("L1:INVISIBLE:value_template_data_and_unicode_tag_key", async () => {
@@ -1034,42 +1034,12 @@ export async function runSelftest() {
       sClean.shots[0].keyframe_spec += " 画面无字幕、无水印、无花字，哑光黑外壳无外露标志。";
       sClean.shots[1].keyframe_spec += " Clean frame with no subtitles, no on-screen text, no watermarks, matte tray without logos.";
       const rClean = await validateSpec(sClean);
-      assert(!hasRule(rClean.reviewRequired, "NEGATIVE") && !hasRule(rClean.reviewRequired, "IN_SCENE_TEXT"),
-        `anti-ghost-subtitle and unbranded locks must not trigger NEGATIVE/IN_SCENE_TEXT: ${JSON.stringify(rClean.reviewRequired)}`);
+      assert(!hasRule(rClean.reviewRequired, "NEGATIVE"),
+        `anti-ghost-subtitle and unbranded locks must not trigger NEGATIVE: ${JSON.stringify(rClean.reviewRequired)}`);
     });
 
-    await testCase("L2:INTERNAL_CUT_IN_SCENE_TEXT_MULTI_SPEAKER_LIP_and_STAGING", async () => {
-      // 1. INTERNAL_CUT catches embedded cut directives & multi-segment timelines, exempts optical "切过/斜切"
-      const sOptical = makeBaseScratchSpec();
-      sOptical.shots[0].keyframe_spec = "冷蓝晨光斜切进玻璃前台，侧面切过暖白台灯光斑。";
-      assert(!hasRule((await validateSpec(sOptical)).reviewRequired, "INTERNAL_CUT"), "optical geometry slice verbs must NOT trigger INTERNAL_CUT");
-
-      const sCutZh = makeBaseScratchSpec();
-      sCutZh.shots[0].motion_spec.action_delta = "林舟放下钥匙，随后镜头切到门外雨夜全景。";
-      assert(hasRule((await validateSpec(sCutZh)).reviewRequired, "INTERNAL_CUT"), "ZH embedded editorial cut must trigger INTERNAL_CUT");
-
-      const sCutEn = makeBaseScratchSpec();
-      sCutEn.shots[0].motion_spec.action_delta = "0-2s tenant drops key; 2-4s hard cut to close-up on clerk.";
-      assert(hasRule((await validateSpec(sCutEn)).reviewRequired, "INTERNAL_CUT"), "EN embedded cut / multi-segment timeline must trigger INTERNAL_CUT");
-
-      // 2. IN_SCENE_TEXT catches post-graphics, QR codes & unanchored quoted slogans even when overlays: []
-      const sText1 = makeBaseScratchSpec();
-      sText1.shots[1].overlays = [];
-      sText1.shots[1].keyframe_spec += " 画面底部打上金色大字字幕。";
-      assert(hasRule((await validateSpec(sText1)).reviewRequired, "IN_SCENE_TEXT"), "post-graphic directive in visual field must trigger IN_SCENE_TEXT");
-
-      const sText2 = makeBaseScratchSpec();
-      sText2.shots[1].overlays = [];
-      sText2.shots[1].keyframe_spec += " 柜台立牌写着“欢迎光临全城品质公寓”并印有二维码。";
-      assert(hasRule((await validateSpec(sText2)).reviewRequired, "IN_SCENE_TEXT"), "unanchored quoted slogan / QR code must trigger IN_SCENE_TEXT");
-
-      const sTextSafe = makeBaseScratchSpec();
-      sTextSafe.shots[1].overlays = [];
-      sTextSafe.shots[1].keyframe_spec += " 红牌刻着“402”，画面下方留出清晰负空间落字幕。";
-      assert(!hasRule((await validateSpec(sTextSafe)).reviewRequired, "IN_SCENE_TEXT"),
-        "short numeric asset code & negative-space reservation must NOT trigger IN_SCENE_TEXT");
-
-      // 3. MULTI_SPEAKER_LIP catches >=2 visible-mouth speakers without disjoint turn windows or with overlapping windows
+    await testCase("L2:MULTI_SPEAKER_LIP_and_dialogue_window_SPEECH", async () => {
+      // 1. MULTI_SPEAKER_LIP catches >=2 visible-mouth speakers without disjoint turn windows
       const sLip = makeBaseScratchSpec();
       sLip.shots[0].in_frame_assets.push("char_clerk");
       sLip.shots[0].staging = "柜台外侧画左站着林舟，内侧画右坐着前台。";
@@ -1083,37 +1053,33 @@ export async function runSelftest() {
       assert(hasRule((await validateSpec(sLip)).reviewRequired, "MULTI_SPEAKER_LIP", "shot:S01/dialogue"),
         "two visible-mouth speakers without turn windows must trigger MULTI_SPEAKER_LIP");
 
-      // Disjoint timestamps resolve MULTI_SPEAKER_LIP
+      // 2. Disjoint realistic timestamps resolve MULTI_SPEAKER_LIP
       sLip.shots[0].dialogue[0].start_sec = 0.2;
       sLip.shots[0].dialogue[0].end_sec = 2.2;
       sLip.shots[0].dialogue[1].start_sec = 2.4;
       sLip.shots[0].dialogue[1].end_sec = 3.6;
-      assert(!hasRule((await validateSpec(sLip)).reviewRequired, "MULTI_SPEAKER_LIP"),
-        "disjoint turn windows must resolve MULTI_SPEAKER_LIP");
+      const rDisjoint = await validateSpec(sLip);
+      assert(!hasRule(rDisjoint.reviewRequired, "MULTI_SPEAKER_LIP") && !hasRule(rDisjoint.hardErrors, "SPEECH"),
+        "disjoint realistic turn windows must resolve MULTI_SPEAKER_LIP without SPEECH errors");
 
-      // Overlapping timestamps re-trigger MULTI_SPEAKER_LIP
-      sLip.shots[0].dialogue[1].start_sec = 1.8;
+      // 3. Tiny fake turn window must trigger L1 SPEECH
+      sLip.shots[0].dialogue[0].end_sec = 0.3;
+      assert(hasRule((await validateSpec(sLip)).hardErrors, "SPEECH", "shots[0].dialogue[0]"),
+        "fake tiny dialogue window must trigger L1 SPEECH");
+
+      // 4. Overlapping visible-mouth timestamps re-trigger MULTI_SPEAKER_LIP
+      sLip.shots[0].dialogue[0].end_sec = 2.6;
       assert(hasRule((await validateSpec(sLip)).reviewRequired, "MULTI_SPEAKER_LIP"),
-        "overlapping dialogue windows must trigger MULTI_SPEAKER_LIP");
+        "overlapping visible-mouth dialogue windows must trigger MULTI_SPEAKER_LIP");
 
-      // 4. MULTI_SUBJECT_STAGING catches >=2 in-frame characters missing spatial blocking
-      const sStage = makeBaseScratchSpec();
-      sStage.shots[0].in_frame_assets = ["char_tenant", "char_clerk", "loc_desk"];
-      sStage.shots[0].staging = null;
-      sStage.shots[0].keyframe_spec = "中景，林舟与前台在公寓大厅办理退租手续。";
-      assert(hasRule((await validateSpec(sStage)).reviewRequired, "MULTI_SUBJECT_STAGING"),
-        "multi-character shot without staging or spatial placement must trigger MULTI_SUBJECT_STAGING");
-      sStage.shots[0].staging = "林舟立于画左玻璃台外，前台坐于画右台内。";
-      assert(!hasRule((await validateSpec(sStage)).reviewRequired, "MULTI_SUBJECT_STAGING"),
-        "explicit staging must resolve MULTI_SUBJECT_STAGING");
-
-      // 5. AV_LOAD & NATIVE_AUDIO_MIX advisories under audio_mode: "native"
-      const sNative = makeBaseScratchSpec();
-      sNative.capabilities = { audio_mode: "native" };
-      sNative.shots[1].motion_spec.action_beats = 3;
-      const rNative = await validateSpec(sNative);
-      assert(hasRule(rNative.advisories, "AV_LOAD", "shots[1]") && hasRule(rNative.advisories, "NATIVE_AUDIO_MIX", "shots[1].music_cue"),
-        "audio_mode:native must emit AV_LOAD and NATIVE_AUDIO_MIX advisories when concurrent load / BGM is present");
+      // 5. Overlapping off-frame (mouth_visible: false) lines must NOT trigger MULTI_SPEAKER_LIP
+      const sOff = makeBaseScratchSpec();
+      sOff.shots[0].dialogue = [
+        { speaker: "char_tenant", text: "好的。", is_off_frame: true, mouth_visible: false, delivery_cues: "画外", start_sec: 0.2, end_sec: 1.5 },
+        { speaker: "char_clerk", text: "收到。", is_off_frame: true, mouth_visible: false, delivery_cues: "画外", start_sec: 0.8, end_sec: 2.0 },
+      ];
+      assert(!hasRule((await validateSpec(sOff)).reviewRequired, "MULTI_SPEAKER_LIP"),
+        "overlapping off-frame dialogue must NOT trigger MULTI_SPEAKER_LIP");
     });
 
     await testCase("L2:META_and_physical_frame_compound_anti_fp", async () => {
@@ -1267,12 +1233,11 @@ export async function runSelftest() {
         !hasRule(safe.reviewRequired, "DOOR"), "fast cut, physical frame, outside position");
       sh.keyframe_spec = "先拿起箱子再走向楼梯，三分法构图";
       sh.staging = "对称构图";
-      sh.motion_spec.action_delta = "拆下滑轮，搬到楼上，装回滑轮，拧紧螺母。";
       sh.motion_spec.action_beats = 2;
       s.hook_variants = [{ id: "H", label: "短", opening_visual: "近景", opening_line: "这是肯定念不完的备选句子", target_hook_sec: 1 }];
       const dirty = await validateSpec(s);
       assert(hasRule(dirty.reviewRequired, "BEATS") && hasRule(dirty.advisories, "HOOK_PACE") &&
-        hasRule(dirty.reviewRequired, "KEYFRAME_MOTION") && hasRule(dirty.reviewRequired, "ACTION_LOAD"), "motion and hook");
+        hasRule(dirty.reviewRequired, "KEYFRAME_MOTION"), "motion and hook");
       s.acks = [{ rule_id: "META", target: "shot:S01", reason: "保留摄影教学里的术语" }];
       s.shots.reverse();
       const moved = await validateSpec(s);

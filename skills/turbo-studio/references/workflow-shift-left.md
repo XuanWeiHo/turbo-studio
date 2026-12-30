@@ -39,7 +39,7 @@
 
 ### 快速建稿
 
-- 从零用 `init --title 夜班 --mode dramatic --duration 45 [--shot-sec 5] --out spec.json`。先确认骨架，按需要增删暂排镜头、配置可选 `capabilities`（如目标管线单镜硬上限 `max_shot_sec`、重抽预警 `warn_shot_sec` 或原生/后期声轨 `audio_mode`），补上 `TODO` 和真实资产。
+- 从零用 `init --title 夜班 --mode dramatic --duration 45 [--shot-sec 5] --out spec.json`。先确认骨架，按需要增删暂排镜头、配置可选 `capabilities`（如目标管线单镜硬上限 `max_shot_sec`、重抽预警 `warn_shot_sec` 或节拍基准 `min_beat_sec`），补上 `TODO` 和真实资产。
 - 原稿用 `init --from 甲方.csv --out spec.json`。可带摄取选列参数，或改用 `--from locked.json` 复用已摄取基线。先核对 warnings 与源行，特别留意未用的画面列和时长换算。真实时码间隙自动建静默镜。暂排一行一镜，长行与跨镜动作仍由导演拆分。
 - 初始化成功只说明草稿已生成。新命令拒绝覆盖现有文件。留在镜头里的 TODO 会被 L1 拦下。
 
@@ -50,7 +50,7 @@
 ### 1. 触发与隔离规则
 - **未显式点名模板时**：彻底跳过模板层，严禁列目录、读取或隐式匹配 `templates/`；`spec.json` 中 `active_template` 写为 `null`。
 - **仅两种合法显式寻址**：
-  - **内置模板名**：仅允许 `^[A-Za-z0-9_-]+$`（无扩展名），如 `_example`，映射至 `skill/templates/_example.mjs`。
+  - **内置模板名**：仅允许 `^[A-Za-z0-9_-]+$`（无扩展名），如 `_example`，映射至 `templates/_example.mjs`。
   - **外部本地 `.mjs` 路径**：必须以 `.mjs` 结尾，且为显式绝对路径或带路径分隔符的相对路径（如 `./brand-live.mjs`、`../shared/tvc.mjs`）；拒绝裸文件名与远程 URL。独立 CLI 相对当前工作目录 `cwd` 解析，写入 `spec.json` 的 `active_template.ref` 相对 `spec.json` 所在目录解析。
 
 ### 2. 安全与信任边界
@@ -91,8 +91,8 @@
   - `reference_authority`（每个参照维度严格绑定**单字符串唯一主参**，杜绝多图打架）。
 
 ### Gate 3｜节拍、声画路由与后期分层
-- **节奏起伏与原子分镜**：明确快慢呼吸与停顿位，避免全片机械等长切分（否则 L2 `MONOTONY` 报警，除非全片统一声明刻意 `motif`）。坚持 `1 Shot = 1 原子机位`，绝不把多切镜混塞进单条 `Shot`（L2 `INTERNAL_CUT`）；若目标生成管线有明确单次时长硬上限或高重抽成本红线，按需写入顶层 `capabilities`（中性缺省不设写死单镜硬顶）。
-- **声画路由与独立图文层**：按目标管线明确走原生音画同出、后期分轨还是混合声轨（可选 `capabilities.audio_mode`），规划先声夺人 / 留声切画（J-cut / L-cut），避开同镜双人可见口型冲突（L2 `MULTI_SPEAKER_LIP`）；把字幕、卖点角标、价格标签全部隔离进 `overlays`（绝不混写进纯视觉 `keyframe_spec` / `staging` / `motion_spec`，否则触发 L1 `OVERLAY_LEAK` 或 L2 `IN_SCENE_TEXT`）。若项目或模板启用 `safe_zones`，同步规划每条叠加字的 `x, y` 安全锚点。
+- **节奏起伏与原子分镜**：明确快慢呼吸与停顿位，避免全片机械等长切分（否则 L2 `MONOTONY` 报警，除非全片统一声明刻意 `motif`）。坚持 `1 Shot = 1 原子机位`，不同机位独立建镜；若目标生成管线有明确单次时长硬上限或重抽预警红线，按需写入顶层 `capabilities`（中性缺省不设写死单镜硬顶）。
+- **声画节奏与独立图文层**：规划先声夺人 / 留声切画（J-cut / L-cut），避开同镜双人可见口型冲突（L2 `MULTI_SPEAKER_LIP`）；把字幕、卖点角标、价格标签全部隔离进 `overlays`（绝不混写进纯视觉 `keyframe_spec` / `staging` / `motion_spec`，否则触发 L1 `OVERLAY_LEAK`）。若项目或模板启用 `safe_zones`，同步规划每条叠加字的 `x, y` 安全锚点。
 - **可选商业抓手**：商业/混合赛道可按需提供 2–3 条差异化的 `hook_variants` 用于前 3 秒测试；纯剧情片不适用则省略。
 
 ### 15–45 秒短片与快速初稿自适应门禁
@@ -175,7 +175,7 @@
 按固定顺序跑通确定性门禁：
 1. `validate spec.json --json`：
    - **L1 `HARD` 必须清零**（不可豁免；包括封闭 Schema、隐形字符、占位符、资产/镜号唯一、口型逻辑、DAG 无环、图文防泄露、安全区、时长守恒、按需单镜上限 `SHOT_CAP`、语速/译文、原文锁稿与模板硬门）。
-   - **L2 `Review-and-Ack` 优先修改消除**：例如把“推开公寓铁门走出”拆成门内推缝 + 室外接步（解 `DOOR`），把「柜台交钥匙」中“把钥匙递进管理员手心”改写成“松手落入不锈钢托盘中转，再由管理员捏起”（解 `HANDOFF`），把混写在同一镜里的硬切拆回独立 `shots[]`（解 `INTERNAL_CUT`），为多人同框补齐 `staging` 方位关系（解 `MULTI_SUBJECT_STAGING`）。确属刻意创作选择时，才在 `acks[]` 中逐条登记精确 `rule_id` + `target` + 具体导演理由（严禁 `*`、`all`、`全部`、`忽略` 等通配或敷衍词）。
+   - **L2 `Review-and-Ack` 优先修改消除**：例如把“推开公寓铁门走出”拆成门内推缝 + 室外接步（解 `DOOR`），把「柜台交钥匙」中“把钥匙递进管理员手心”改写成“松手落入不锈钢托盘中转，再由管理员捏起”（解 `HANDOFF`），把同镜双人可见口型拆正反打或标明错开时窗（解 `MULTI_SPEAKER_LIP`）。确属刻意创作选择时，才在 `acks[]` 中逐条登记精确 `rule_id` + `target` + 具体导演理由（严禁 `*`、`all`、`全部`、`忽略` 等通配或敷衍词）。
 2. **3 轮自动修复上限**：
    - 模型自动执行「读取 CLI 报错 → 修订 `spec.json` → 重新 `validate`」最多 **3 轮**。
    - 若第 3 轮结束仍有未解决的 L1 阻断或必须由导演裁决的 L2 冲突，**立即停手**，列出精确的 `rule_id`、`target`、报错原因与 2 个备选处理方案交给用户拍板，严禁盲目死循环。

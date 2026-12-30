@@ -5,7 +5,7 @@ license: MIT
 compatibility: "Requires Node.js >= 18 (zero third-party dependencies, cross-platform Windows/macOS/Linux)"
 disable-model-invocation: true
 metadata:
-  version: "1.1.0"
+  version: "1.1.1"
 ---
 
 # `turbo-studio` 导演级剧本与制作方案路由
@@ -71,7 +71,7 @@ metadata:
 | 层级 | 执行载体 | 处理方式与退出码 |
 | --- | --- | --- |
 | **L1 `HARD`** | 确定性 CLI（`validate`） | **不可豁免**，退出码 `1`。涵盖封闭 Schema、隐形字符/标签块、占位符、资产/镜号唯一与退役镜号、DAG 无环、口型逻辑、图文防泄露、安全区、时长守恒、按需单镜上限（仅显式配置 `capabilities.max_shot_sec` 或激活模板时生效）、语速/译文、`from_script` 逐字硬锁与模板硬门。 |
-| **L2 `Review-and-Ack`** | 确定性 CLI（`validate`） | **有摩擦软门**，未确认返 `1`，逐条精确 `(rule_id, target, reason)` 确认后返 `0`（禁 `*` 与泛词）。涵盖静态起幅、动作过载与节拍密度（`BEATS`）、单镜内嵌伪切镜（`INTERNAL_CUT`）、画内文字防乱码（`IN_SCENE_TEXT`）、多人同框口型冲突与空间站位、AIGC 物理高危词（豁免防幽灵字幕/素面无标锁）、节拍/转场/干聊/抽象串、高置信中英 AI 腔（锁稿旁白默认豁免）及模板软门。优先改稿消除，确需保留才写 `acks[]`。 |
+| **L2 `Review-and-Ack`** | 确定性 CLI（`validate`） | **有摩擦软门**，未确认返 `1`，逐条精确 `(rule_id, target, reason)` 确认后返 `0`（禁 `*` 与泛词）。涵盖静态起幅（`KEYFRAME_MOTION`）、节拍密度（`BEATS`）、同镜多人可见口型冲突（`MULTI_SPEAKER_LIP`）、AIGC 物理高危词（`NEGATIVE`/`META`/`DOOR`/`HANDOFF`/`OFFSCREEN`/`PSEUDO_ACTION`/`BOOSTER`）、节拍/转场/干聊/抽象串、高置信中英 AI 腔（锁稿旁白默认豁免）及模板软门。优先改稿消除，确需保留才写 `acks[]`。 |
 | **L3 独立盲审** | 独立新鲜上下文 + `critic-rubric.md` | 正式终稿默认触发（草稿或单镜微调可跳过）。零主观打分，输出 `Read:` / `Flat:`（必带 1–2 个沿用预算资产的可替换改法）/ `Protected:` / `Deferred:`；导演取舍修订后须重验重渲染。 |
 
 ### 关键过程纪律

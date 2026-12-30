@@ -5,14 +5,14 @@
   },
   "metadata": {
     "description": "Zero-dependency, model-agnostic, AIGC-first video script and director-level production spec Skill",
-    "version": "1.1.0"
+    "version": "1.1.1"
   },
   "plugins": [
     {
       "name": "turbo-studio",
       "source": "./",
       "description": "Zero-dependency, model-agnostic, AIGC-first video script and director-level production spec Skill (short-to-long form, zh/en/bilingual)",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "author": {
         "name": "XuanWeiHo"
       },

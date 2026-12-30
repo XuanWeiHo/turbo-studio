@@ -1,29 +1,5 @@
-const NEGATIVE_HYGIENE_STRIP_RE =
-  /\b(?:no|without|zero|avoid|never)\s+(?:any\s+)?(?:subtitles?|captions?|on[-\s]?screen\s+text|lower[-\s]?thirds?|title\s+cards?|watermarks?|logos?|branding|text\s+overlays?)\b|(?:无|没有|不含|不见|不要(?:出现|带|有)?|禁止(?:出现|带)?|避免(?:出现)?|杜绝)(?:任何)?(?:字幕|花字|字卡|角标|台标|水印|标题卡|(?:外露)?(?:标志|品牌标|logo)|文字(?:叠加)?)/gi;
 const NEGATIVE_EN_RE = /\b(?:no|without|avoid|don't|do not|never)\s+(?:any\s+|camera\s+)?(?:zoom(?:ing)?|pan(?:ning)?|cut(?:s|ting)?|movement|camera(?:\s+move(?:ment)?)?|shake|shaking|blur(?:ring)?|people|light(?:ing)?|motion)\b/i;
 const NEGATIVE_ZH_RE = /(?:不要|禁止|避免|不得)(?:出现|使用|有|做)?(?:推拉|摇移|运镜|镜头运动|切镜|抖动|模糊|人物|人影|灯光|运动|动作)|无推拉|无运镜|无抖动|无人物/i;
-
-const INTERNAL_CUT_ZH_RE =
-  /(?:硬切|跳切|匹配切|闪切|叠化转场|切镜)(?:到|至|为|成|入)|(?:镜头|画面|视角|机位)(?:硬切|跳切|切到|切至|切换(?:到|至|为)|转场(?:到|至|为))|(?:随后|接着|然后|随即|下一秒|[，。；\s])(?:硬切|跳切|切到|切至|切入)(?:特写|近景|中景|全景|远景|微距|反打|正反打|俯拍|仰拍|另一机位|新机位|下一镜)|(?:分镜|镜头)\s*[1一][\s:：—-][\s\S]{1,180}(?:分镜|镜头)\s*[2二][\s:：—-]/;
-const INTERNAL_CUT_EN_RE =
-  /\b(?:hard\s+cut|jump\s+cut|match\s+cut|smash\s+cut|whip\s+cut|cut(?:s|ting)?\s+to|transition(?:s|ing)?\s+to)\s+(?:a\s+|an\s+|the\s+)?(?:close[-\s]?up|extreme\s+close[-\s]?up|ecu\b|wide\s+shot|medium\s+shot|long\s+shot|macro(?:\s+shot)?|insert(?:\s+shot)?|reverse\s+(?:shot|angle)|over[-\s]?the[-\s]?shoulder|new\s+angle|next\s+shot|another\s+(?:angle|shot|scene)|interior\b|exterior\b)|\bshot\s*#?1\b[\s\S]{1,180}\bshot\s*#?2\b/i;
-const INTERNAL_TIME_SEGMENTS_RE =
-  /(?:\[?\b0+(?::00)?(?:\.0+)?\s*(?:s|sec|secs|秒)?\s*(?:-->|->|[-–~至])\s*(\d+(?::\d{2})?(?:\.\d+)?)\s*(?:s|sec|secs|秒)\]?[\s\S]{1,200}\[?\b\1\s*(?:s|sec|secs|秒)?\s*(?:-->|->|[-–~至])\s*\d+(?::\d{2})?(?:\.\d+)?\s*(?:s|sec|secs|秒)\]?)|(?:\bat\s+\d+(?:\.\d+)?\s*(?:s|sec|seconds?)\b[\s\S]{1,180}\bat\s+\d+(?:\.\d+)?\s*(?:s|sec|seconds?)\b)|(?:第\s*\d+(?:\.\d+)?\s*秒[\s\S]{1,180}第\s*\d+(?:\.\d+)?\s*秒)/i;
-
-const NEGATIVE_SPACE_RESERVATION_RE =
-  /(?:留出|留足|预留|空出|避开)[^，。！？；,\n]{0,18}(?:落字幕|落字|落版|字幕区|字幕|字卡|标题)|\b(?:negative\s+space|room|margin|area|unobstructed)\b[^.!?,;\n]{0,32}\bfor\s+(?:end\s+)?(?:titles?|title\s+cards?|subtitles?|captions?|text|overlays?)\b/gi;
-const POST_GRAPHIC_IN_VISUAL_RE =
-  /(?:打上|弹出|浮现|叠加|插入|跳出|刷出)(?:[^，。！？；,\n]{0,10})?(?:字幕|花字|字卡|角标|标题卡|大字标题|促销字样)|\b(?:burn[-\s]?in|superimpose(?:s|d)?|pop(?:s)?\s+up|overlay(?:s|ed)?)\s+(?:[^.!?,;\n]{0,20}\s+)?(?:subtitles?|captions?|on[-\s]?screen\s+text|title\s+cards?|lower[-\s]?thirds?)\b/i;
-const DENSE_TEXT_OR_CODE_RE =
-  /(?:二维码|条形码|密集(?:参数|小字|文字)|多行(?:小字|文字|菜单|参数列表))|\b(?:qr\s+codes?|barcodes?|fine[-\s]?print\s+(?:text|copy|paragraph)|dense\s+(?:ui|menu|on[-\s]?screen)\s+text)\b/i;
-const QUOTED_DIEGETIC_ZH_RE =
-  /(?:写着?|印着?|标着?|刻着?|显示(?:文字|字样|标语)?|屏幕(?:上)?显示)\s*["'“‘「『【]([^"'”’」』】]{2,})["'”’」』】]/;
-const QUOTED_DIEGETIC_EN_RE =
-  /\b(?:reads|labeled|labelled|titled|inscribed\s+with|displaying(?:\s+the\s+(?:words?|text))?)\s*["'“‘]([^"'”’]{2,})["'”’]/i;
-const SHORT_CODE_LITERAL_RE = /^[A-Za-z]?\d+(?:[.:/-]\d+)?(?:[°℃%A-Za-z]{0,3})?$/;
-
-const SPATIAL_BLOCKING_RE =
-  /(?:画左|画右|左侧|右侧|左边|右边|左方|右方|前景|后景|背景|内侧|外侧|里侧|外沿|对面|两侧|两端|并排|并肩|一左一右|一前一后|隔着|相隔|间距|相对而坐|相对而立|背对|面对面)|\b(?:on\s+the\s+left|on\s+the\s+right|stands?\s+left|stands?\s+right|at\s+left|at\s+right|left\s+side|right\s+side|foreground|background|midground|across\s+from|opposite|beside|next\s+to|behind|in\s+front\s+of|flanking|side\s+by\s+side|between\s+them|two[-\s]?shot\s+across)\b/i;
 
 const META_DIRECT_RE = /\b(?:composition|axis)\b|构图|画框|轴线/i;
 const MECHANICAL_AXIS_COMPOUND_RE = /\b(?:hinge|pivot|rotational|rotation|spindle|axle|wheel|lathe|gimbal|optical|lens|mechanical|gear|shaft|valve|x|y|z)[\s-]+axis\b|(?:旋转|机械|铰链|转轴|轴承|车轮|主轴|光学|镜头|阀门)轴线/gi;
@@ -73,14 +49,6 @@ function checkMotion(shot, index, findings) {
     findings.push({ rule_id: "KEYFRAME_MOTION", target: prefix + ".keyframe_spec",
       message: "Opening image describes progression. Freeze the initial pose and move changes into action_delta." });
   }
-  const actions = count(shot.motion_spec?.action_delta);
-  const staging = String(shot.staging ?? "");
-  const staged = count(staging);
-  if (actions >= 4 || staged >= 4 ||
-    (actions >= 3 && /(?:移到|回架|转场|搬到|换场|换景|移至|back to|moves? to)/i.test(staging))) {
-    findings.push({ rule_id: "ACTION_LOAD", target: prefix + (staged >= 4 ? ".staging" : ".motion_spec.action_delta"),
-      message: "Multiple major state changes or relocations in action_delta/staging. Split at a physical handhold or use an insert." });
-  }
 }
 
 const REVERSAL_ZH_RE = /(?:不是|并非)[^。！？\n]{1,24}而是/;
@@ -121,50 +89,9 @@ function matchMeta(text) {
   return bare ? bare[0] : null;
 }
 
-function normCompact(text) {
-  return String(text ?? "").replace(/\s+/g, "").toLowerCase();
-}
-
-function matchInSceneText(text, shotAssetNorms, shotOverlayNorms) {
-  const cleaned = String(text ?? "")
-    .replace(NEGATIVE_HYGIENE_STRIP_RE, " ")
-    .replace(NEGATIVE_SPACE_RESERVATION_RE, " ");
-  const postGraphic = POST_GRAPHIC_IN_VISUAL_RE.exec(cleaned);
-  if (postGraphic) {
-    return {
-      rule_id: "IN_SCENE_TEXT",
-      message: `Post-production graphic/subtitle directive "${postGraphic[0]}" belongs in overlays[], not visual generation fields.`,
-    };
-  }
-  const dense = DENSE_TEXT_OR_CODE_RE.exec(cleaned);
-  if (dense) {
-    return {
-      rule_id: "IN_SCENE_TEXT",
-      message: `High-garble diegetic typography "${dense[0]}" frequently renders as illegible glyph-soup; move to post overlays[] or ack for VFX/keyframe lock.`,
-    };
-  }
-  const quoted = QUOTED_DIEGETIC_ZH_RE.exec(cleaned) || QUOTED_DIEGETIC_EN_RE.exec(cleaned);
-  if (quoted) {
-    const inner = quoted[1].trim();
-    const normInner = normCompact(inner);
-    if (!SHORT_CODE_LITERAL_RE.test(inner)) {
-      const inOverlay = shotOverlayNorms.some((ov) => ov && (ov.includes(normInner) || normInner.includes(ov)));
-      const inAsset = shotAssetNorms.some((a) => a && a.includes(normInner));
-      if (!inOverlay && !inAsset) {
-        return {
-          rule_id: "IN_SCENE_TEXT",
-          message: `Unanchored in-scene text "${quoted[0]}" risks misspelling or ghost-subtitle artifacts; move copy to overlays[], declare invariant on an in-frame asset, or ack.`,
-        };
-      }
-    }
-  }
-  return null;
-}
-
-function matchVisualHazards(text, shotAssetNorms = [], shotOverlayNorms = []) {
+function matchVisualHazards(text) {
   const hits = [];
-  const negCleaned = String(text ?? "").replace(NEGATIVE_HYGIENE_STRIP_RE, " ");
-  const neg = NEGATIVE_EN_RE.exec(negCleaned) || NEGATIVE_ZH_RE.exec(negCleaned);
+  const neg = NEGATIVE_EN_RE.exec(text) || NEGATIVE_ZH_RE.exec(text);
   if (neg) {
     hits.push({
       rule_id: "NEGATIVE",
@@ -212,20 +139,6 @@ function matchVisualHazards(text, shotAssetNorms = [], shotOverlayNorms = []) {
       rule_id: "BOOSTER",
       message: `Empty visual quality booster "${booster[0]}" adds prompt noise (keep resolution/HDR/FPS in pipeline parameters, not visual prose); replace with tangible lighting/material detail.`,
     });
-  }
-  const internalCut =
-    INTERNAL_CUT_ZH_RE.exec(text) ||
-    INTERNAL_CUT_EN_RE.exec(text) ||
-    INTERNAL_TIME_SEGMENTS_RE.exec(text);
-  if (internalCut) {
-    hits.push({
-      rule_id: "INTERNAL_CUT",
-      message: `Embedded editorial cut or multi-segment timeline "${internalCut[0].slice(0, 48)}" found inside a single Shot; split each camera setup into its own shots[] entry to prevent shot-boundary morphing and timestamp bleed, or ack intentional one-take morph.`,
-    });
-  }
-  const inSceneText = matchInSceneText(text, shotAssetNorms, shotOverlayNorms);
-  if (inSceneText) {
-    hits.push(inSceneText);
   }
   return hits;
 }
@@ -290,68 +203,27 @@ export function scanReviewRules(spec) {
   const advisories = [];
   const shots = Array.isArray(spec?.shots) ? spec.shots : [];
 
-  const characterIds = new Set();
-  const assetNormsById = new Map();
-  if (spec?.asset_bible && typeof spec.asset_bible === "object") {
-    for (const group of ["characters", "locations", "props"]) {
-      const list = Array.isArray(spec.asset_bible[group]) ? spec.asset_bible[group] : [];
-      for (const item of list) {
-        if (!item || typeof item !== "object" || typeof item.id !== "string" || !item.id.trim()) continue;
-        if (group === "characters") characterIds.add(item.id);
-        const norms = [];
-        if (typeof item.name === "string" && item.name.trim()) norms.push(normCompact(item.name));
-        if (Array.isArray(item.invariants)) {
-          for (const inv of item.invariants) {
-            if (typeof inv === "string" && inv.trim()) norms.push(normCompact(inv));
-          }
-        }
-        if (Array.isArray(item.state_timeline)) {
-          for (const st of item.state_timeline) {
-            if (typeof st?.state === "string" && st.state.trim()) norms.push(normCompact(st.state));
-          }
-        }
-        assetNormsById.set(item.id, norms);
-      }
-    }
-  }
-
-  // 1. AIGC physical hazard, multi-subject staging, and multi-speaker lip scan
+  // 1. AIGC physical hazard and multi-speaker visible-lip scan
   for (let i = 0; i < shots.length; i++) {
     const shot = shots[i];
     if (!shot || typeof shot !== "object") continue;
 
     checkMotion(shot, i, reviewRequired);
 
-    const inFrameList = Array.isArray(shot.in_frame_assets) ? shot.in_frame_assets : [];
-    const shotAssetNorms = [];
-    for (const aid of inFrameList) {
-      const norms = assetNormsById.get(aid);
-      if (norms) shotAssetNorms.push(...norms);
-    }
-    const shotOverlayNorms = Array.isArray(shot.overlays)
-      ? shot.overlays.flatMap((ov) => [normCompact(ov?.text), normCompact(ov?.translation)]).filter(Boolean)
-      : [];
-
-    const uniqueInFrameChars = [...new Set(inFrameList.filter((id) => characterIds.has(id)))];
-    if (uniqueInFrameChars.length >= 2) {
-      const hasStaging = typeof shot.staging === "string" && shot.staging.trim().length > 0;
-      const kfText = typeof shot.keyframe_spec === "string" ? shot.keyframe_spec : "";
-      if (!hasStaging && !SPATIAL_BLOCKING_RE.test(kfText)) {
-        reviewRequired.push({
-          rule_id: "MULTI_SUBJECT_STAGING",
-          target: `shots[${i}].keyframe_spec`,
-          message: `Multiple characters (${uniqueInFrameChars.join(", ")}) share this shot without spatial blocking; specify staging or left/right/foreground/background placement in keyframe_spec to prevent identity swaps and eyeline errors.`,
-        });
-      }
-    }
-
     const dlg = Array.isArray(shot.dialogue) ? shot.dialogue : [];
-    if (dlg.length >= 2) {
-      const timedDlg = dlg
+    const visLipLines = dlg.filter(
+      (d) =>
+        d &&
+        typeof d === "object" &&
+        d.is_off_frame === false &&
+        d.mouth_visible === true &&
+        typeof d.speaker === "string" &&
+        d.speaker.trim() !== "",
+    );
+    if (visLipLines.length >= 2) {
+      const timedVisLip = visLipLines
         .filter(
           (d) =>
-            d &&
-            typeof d === "object" &&
             typeof d.start_sec === "number" &&
             Number.isFinite(d.start_sec) &&
             typeof d.end_sec === "number" &&
@@ -360,8 +232,8 @@ export function scanReviewRules(spec) {
         )
         .sort((a, b) => a.start_sec - b.start_sec);
       let hasOverlap = false;
-      for (let k = 1; k < timedDlg.length; k++) {
-        if (timedDlg[k].start_sec < timedDlg[k - 1].end_sec - 1e-6) {
+      for (let k = 1; k < timedVisLip.length; k++) {
+        if (timedVisLip[k].start_sec < timedVisLip[k - 1].end_sec - 1e-6) {
           hasOverlap = true;
           break;
         }
@@ -370,27 +242,11 @@ export function scanReviewRules(spec) {
         reviewRequired.push({
           rule_id: "MULTI_SPEAKER_LIP",
           target: `shots[${i}].dialogue`,
-          message: "Overlapping dialogue time windows in the same shot risk voice bleed and lip-sync collision; stagger start_sec/end_sec, split into reaction cuts, or ack intentional cross-talk.",
+          message: "Overlapping on-frame visible-mouth dialogue windows in the same shot risk voice bleed and lip-sync collision; stagger start_sec/end_sec, split into reaction cuts, or ack intentional cross-talk.",
         });
       } else {
-        const visLipLines = dlg.filter(
-          (d) =>
-            d &&
-            typeof d === "object" &&
-            d.is_off_frame === false &&
-            d.mouth_visible === true &&
-            typeof d.speaker === "string" &&
-            d.speaker.trim() !== "",
-        );
         const distinctLipSpeakers = [...new Set(visLipLines.map((d) => d.speaker.trim()))];
-        const allVisTimed = visLipLines.every(
-          (d) =>
-            typeof d.start_sec === "number" &&
-            Number.isFinite(d.start_sec) &&
-            typeof d.end_sec === "number" &&
-            Number.isFinite(d.end_sec) &&
-            d.end_sec > d.start_sec,
-        );
+        const allVisTimed = timedVisLip.length === visLipLines.length;
         if (distinctLipSpeakers.length >= 2 && !allVisTimed) {
           reviewRequired.push({
             rule_id: "MULTI_SPEAKER_LIP",
@@ -413,7 +269,7 @@ export function scanReviewRules(spec) {
     for (const [relPath, val] of visualFields) {
       if (typeof val !== "string" || !val.trim()) continue;
       const target = `shots[${i}].${relPath}`;
-      for (const hit of matchVisualHazards(val, shotAssetNorms, shotOverlayNorms)) {
+      for (const hit of matchVisualHazards(val)) {
         reviewRequired.push({ rule_id: hit.rule_id, target, message: hit.message });
       }
     }

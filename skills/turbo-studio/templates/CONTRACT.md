@@ -1,7 +1,7 @@
 # `turbo-studio` 零编译双向可编程模板契约与编写指南
 
 > 本文档定义 `turbo-studio` 的显式可编程模板体系（纯 Node.js 18+ ESM `.mjs`，零构建、零第三方依赖）。
-> 模板只在用户**显式点名**时加载；未点名模板时，引擎在物理上完全隔离 `skill/templates/`，绝不做目录扫描、主题猜想或关键词路由。
+> 模板只在用户**显式点名**时加载；未点名模板时，引擎在物理上完全隔离 `templates/`，绝不做目录扫描、主题猜想或关键词路由。
 
 ---
 
@@ -16,7 +16,7 @@
 
 | 寻址形态 | 合法格式 | 解析规则 | 被拒示例 |
 | --- | --- | --- | --- |
-| **内置模板名** | 仅匹配 `^[A-Za-z0-9_-]+$`（无 `.mjs` 扩展名） | 固定映射至 `skill/templates/<name>.mjs` | `_example.mjs`、`../_example`、`foo/bar` |
+| **内置模板名** | 仅匹配 `^[A-Za-z0-9_-]+$`（无 `.mjs` 扩展名） | 固定映射至 `templates/<name>.mjs` | `_example.mjs`、`../_example`、`foo/bar` |
 | **外部本地路径** | 必须以 `.mjs` 结尾，且为**显式绝对路径**或**含路径分隔符的相对路径**（如 `./custom.mjs`、`../shared/custom.mjs`、`.\custom.mjs`） | 独立执行 `template inspect` / `template compile` 时相对当前工作目录（`cwd`）解析；写入 `spec.json` 的 `active_template.ref` 相对 `spec.json` 所在目录解析 | 裸文件名 `custom.mjs`、远程地址 `https://.../t.mjs`、`file:///.../t.mjs`、非 `.mjs` 文件 |
 
 ### 1.3 信任边界声明
@@ -112,7 +112,7 @@ export const paramsSchema = {
 | --- | --- | --- |
 | `budget` | 纯 JSON 对象 | 向创作阶段注入量化预算（如开场钩子窗、目标镜数区间、口播字数/词数规划） |
 | `constraints` | 纯 JSON 对象 | 声明模板硬性规格锁（如画幅比、机位类型、单人出镜、镜头上限） |
-| `thresholds` | 封闭对象（见下表） | 有界覆盖核心校验器的 4 项物理阈值 |
+| `thresholds` | 封闭对象（见下表） | 有界覆盖核心校验器的 6 项物理阈值 |
 | `required_fields` | `string[]` | 声明必须在 `spec.template_data` 中提供且不为 `null` 的字段名列表；缺失直接触发核心 L1 `TEMPLATE_FIELD` |
 | `prompts` | `string[]` | Gate 1/2 专属追问列表，补足模板场景特有的关键决定 |
 | `pitfalls` | `string[]` | 模板专属避坑清单（仅写操作性红线，不写空口号） |
@@ -226,7 +226,7 @@ export function renderSection(spec, compiled) {
 
 ## 五、内置参考范例：`_example.mjs` 速览
 
-`skill/templates/_example.mjs` 完整演示了**「原生纪实感单人出镜产品实拍讲解（9:16）」**模板的全部能力：
+`templates/_example.mjs` 完整演示了**「原生纪实感单人出镜产品实拍讲解（9:16）」**模板的全部能力：
 
 - **参数（`paramsSchema`）**：
   - `duration`：`integer`，`15–900`，默认 `30`

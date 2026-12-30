@@ -839,7 +839,12 @@ export function validate(spec, compiled) {
       });
     }
 
-    const rates = { zh_cps: 4, en_wpm: 130 };
+    const cap = isPlainObject(spec?.capabilities) ? spec.capabilities : {};
+    const posNum = (v) => (typeof v === 'number' && Number.isFinite(v) && v > 0 ? v : null);
+    const rates = {
+      zh_cps: posNum(cap.zh_cps) !== null ? Math.min(4, cap.zh_cps) : 4,
+      en_wpm: posNum(cap.en_wpm) !== null ? Math.min(130, cap.en_wpm) : 130,
+    };
     let totalSpokenSec = 0;
     for (const shot of shots) {
       if (!isPlainObject(shot)) continue;
@@ -888,6 +893,14 @@ export function renderSection(spec, compiled) {
     ? data.target_shots
     : [Math.ceil(duration / 7), Math.floor(duration / 3)];
   const speechBudget = isPlainObject(data.speech_budget) ? data.speech_budget : {};
+  const cap = isPlainObject(spec?.capabilities) ? spec.capabilities : {};
+  const posNum = (v) => (typeof v === 'number' && Number.isFinite(v) && v > 0 ? v : null);
+  const effMaxShot = posNum(cap.max_shot_sec) !== null ? Math.min(10, cap.max_shot_sec) : 10;
+  const effZhCps = posNum(cap.zh_cps) !== null ? Math.min(4, cap.zh_cps) : 4;
+  const effEnWpm = posNum(cap.en_wpm) !== null ? Math.min(130, cap.en_wpm) : 130;
+  const speakingWin = typeof speechBudget.speaking_window_sec === 'number' ? speechBudget.speaking_window_sec : round2(duration * 0.8);
+  const effZhMaxChars = effZhCps !== 4 ? Math.floor(speakingWin * effZhCps) : speechBudget.zh_max_chars;
+  const effEnMaxWords = effEnWpm !== 130 ? Math.floor((speakingWin / 60) * effEnWpm) : speechBudget.en_max_words;
   const safeZones =
     (isPlainObject(spec?.safe_zones) && isFiniteSafeZone(spec.safe_zones) && spec.safe_zones) ||
     (isPlainObject(compiled?.thresholds?.safe_zones) && compiled.thresholds.safe_zones) ||
@@ -916,14 +929,14 @@ export function renderSection(spec, compiled) {
 
   if (language === 'en') {
     const enBudgetLine =
-      speechBudget.en_max_words !== undefined
-        ? `${speechBudget.en_max_words} words max (${speechBudget.speaking_window_sec}s @ 130 wpm; ${speechBudget.demo_and_breath_sec}s reserved for two-hand demo & breathing)`
-        : '80% speaking window @ 130 wpm (20% reserved for hands-on demo & breathing)';
+      effEnMaxWords !== undefined
+        ? `${effEnMaxWords} words max (${speechBudget.speaking_window_sec}s @ ${effEnWpm} wpm; ${speechBudget.demo_and_breath_sec}s reserved for two-hand demo & breathing)`
+        : `80% speaking window @ ${effEnWpm} wpm (20% reserved for hands-on demo & breathing)`;
 
     return [
       '## Authentic Handheld Smartphone Camera, Optics & Anti-Synthetic Execution Spec',
       '',
-      `- **Format & Pacing Lock**: ${platformNameEn} | 9:16 vertical | ${duration}s total | max shot length \`10s\` | hook window \`${hookWin[0]}–${hookWin[1]}s\` | target shot count \`${targetShots[0]}–${targetShots[1]}\``,
+      `- **Format & Pacing Lock**: ${platformNameEn} | 9:16 vertical | ${duration}s total | max shot length \`${effMaxShot}s\` | hook window \`${hookWin[0]}–${hookWin[1]}s\` | target shot count \`${targetShots[0]}–${targetShots[1]}\``,
       `- **Speech Planning Budget (80% Rule)**: ${enBudgetLine}`,
       '- **Camera & Framing Lock**: Strictly third-person off-camera handheld smartphone shot (`non-selfie, off-camera handheld smartphone shot`). Speaker hands stay free of the filming phone (may naturally hold a demo smartphone if that is the product). Camera operator and mirror/glass reflections never appear in frame.',
       '- **Optics & Movement**: Smartphone main lens (`24–28mm` equivalent) with natural small-sensor depth of field, subtle organic handheld micro-shake and breathing. No dolly tracks, jib arms, cranes, drones, or motorized gimbals.',
@@ -945,18 +958,18 @@ export function renderSection(spec, compiled) {
 
   if (language === 'bilingual') {
     const zhBudget =
-      speechBudget.zh_max_chars !== undefined
-        ? `中文上限 ${speechBudget.zh_max_chars} 字（${speechBudget.speaking_window_sec}s × 4 字/秒）`
-        : '中文 80% 时长 × 4 字/秒';
+      effZhMaxChars !== undefined
+        ? `中文上限 ${effZhMaxChars} 字（${speechBudget.speaking_window_sec}s × ${effZhCps} 字/秒）`
+        : `中文 80% 时长 × ${effZhCps} 字/秒`;
     const enBudget =
-      speechBudget.en_max_words !== undefined
-        ? `English max ${speechBudget.en_max_words} words (${speechBudget.speaking_window_sec}s @ 130 wpm)`
-        : 'English 80% duration @ 130 wpm';
+      effEnMaxWords !== undefined
+        ? `English max ${effEnMaxWords} words (${speechBudget.speaking_window_sec}s @ ${effEnWpm} wpm)`
+        : `English 80% duration @ ${effEnWpm} wpm`;
 
     return [
       '## 原生手机实拍机位、光学与去合成感执行规范 / Authentic Handheld Smartphone Camera, Optics & Anti-Synthetic Execution Spec',
       '',
-      `- **规格与节奏锁 / Format & Pacing Lock**：${platformNameZh} | 9:16 竖屏 | 总长 ${duration}s | 单镜上限 \`10s\` | 钩子窗 \`${hookWin[0]}–${hookWin[1]}s\` | 建议镜数 \`${targetShots[0]}–${targetShots[1]}\``,
+      `- **规格与节奏锁 / Format & Pacing Lock**：${platformNameZh} | 9:16 竖屏 | 总长 ${duration}s | 单镜上限 \`${effMaxShot}s\` | 钩子窗 \`${hookWin[0]}–${hookWin[1]}s\` | 建议镜数 \`${targetShots[0]}–${targetShots[1]}\``,
       `- **80% 口播预算（双语分列不相加） / Speech Budget (Separate Tracks, Not Summed)**：${zhBudget}；${enBudget}（预留 20% = ${speechBudget.demo_and_breath_sec ?? round2(duration * 0.2)}s 给双手实操与自然换气 / reserved for hands-on demo & breath）`,
       '- **第三人称手持他拍锁 / 3rd-Person Off-Camera Handheld Lock**：严格第三人称画外手持手机他拍（`non-selfie, off-camera handheld smartphone shot`）；出镜人双手不持拍摄手机，拍摄者及镜面反光倒影全程不入镜（可自然手持演示手机类产品本身）。',
       '- **光学与运镜 / Optics & Motion**：手机主摄等效 `24–28mm` 与小底自然景深，保留原生手持微晃与呼吸感；禁止滑轨/摇臂/航拍/稳定器机械运镜（No dolly, jib, drone, or motorized gimbal）。',
@@ -978,14 +991,14 @@ export function renderSection(spec, compiled) {
 
   // Default: zh
   const zhBudgetLine =
-    speechBudget.zh_max_chars !== undefined
-      ? `上限 ${speechBudget.zh_max_chars} 字（按 80% 时长 ${speechBudget.speaking_window_sec}s × 4 字/秒估算，预留 20% = ${speechBudget.demo_and_breath_sec}s 给双手实操与自然换气）`
-      : '按 80% 时长 × 4 字/秒规划，预留 20% 给双手操作与换气';
+    effZhMaxChars !== undefined
+      ? `上限 ${effZhMaxChars} 字（按 80% 时长 ${speechBudget.speaking_window_sec}s × ${effZhCps} 字/秒估算，预留 20% = ${speechBudget.demo_and_breath_sec}s 给双手实操与自然换气）`
+      : `按 80% 时长 × ${effZhCps} 字/秒规划，预留 20% 给双手操作与换气`;
 
   return [
     '## 原生手机实拍机位、光学与去合成感执行规范',
     '',
-    `- **规格与节奏锁**：${platformNameZh}｜9:16 竖屏｜总长 ${duration}s｜单镜上限 \`10s\`｜开场钩子窗 \`${hookWin[0]}–${hookWin[1]}s\`｜目标镜数 \`${targetShots[0]}–${targetShots[1]}\` 镜`,
+    `- **规格与节奏锁**：${platformNameZh}｜9:16 竖屏｜总长 ${duration}s｜单镜上限 \`${effMaxShot}s\`｜开场钩子窗 \`${hookWin[0]}–${hookWin[1]}s\`｜目标镜数 \`${targetShots[0]}–${targetShots[1]}\` 镜`,
     `- **80% 口播规划预算**：${zhBudgetLine}`,
     '- **机位铁律**：严格锁死第三人称画外手持手机他拍（`non-selfie, off-camera handheld smartphone shot`）；画外掌机且拍摄者与镜面反光倒影全程不入镜；出镜人双手绝不持拍摄手机，可自然手持实物产品演示（含演示手机类产品本身）。',
     '- **光学与质感**：追求真实手机随手拍（`Raw Authentic Smartphone Footage`），遵循手机主摄等效 `24–28mm` 与小底自然景深，保留原生手持微晃与呼吸感；拒绝滑轨、摇臂、航拍、稳定器机械运镜与三点商业棚拍打光。',

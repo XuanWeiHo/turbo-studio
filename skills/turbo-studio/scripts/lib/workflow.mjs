@@ -87,12 +87,11 @@ function digest({ brief, spec, rubric }) {
 export function criticPacket(spec, brief) {
   if (!brief.trim()) throw new Error("Original brief is required");
   const { title, mode, language, entry_mode, tone_anchor, target_duration_sec, aspect_ratio,
-    rejected_stock_solution, hero_moment, visual_spine, asset_bible, shots, hook_variants, safe_zones, capabilities } = spec;
+    rejected_stock_solution, hero_moment, visual_spine, asset_bible, shots, hook_variants, safe_zones } = spec;
   const material = {
     brief, rubric: rubricFor(mode, entry_mode),
     spec: { title, mode, language, entry_mode, tone_anchor, target_duration_sec, aspect_ratio,
       rejected_stock_solution, hero_moment, visual_spine, asset_bible, hook_variants, safe_zones,
-      ...(capabilities !== null && capabilities !== undefined ? { capabilities } : {}),
       shots: shots.map(({ qa_watch, ...shot }) => shot),
       ...(spec.locked_source ? { locked_source: { rows: spec.locked_source.rows } } : {}) },
   };

@@ -78,11 +78,11 @@ node scripts/sync-skill.mjs --target claude --project /path/to/your-project
 ## 二、核心设计原则
 
 - **彻底中性的工业底线**：核心不预设固定风格腔调，靠动态定调（`tone_anchor`）与轻赛道开关（`dramatic` / `commercial_info` / `hybrid`）适配不同选题，只守住「逻辑闭环、视听成立、AIGC 可落地」。
-- **AIGC 制片优先，但彻底模型无关与去时间滞后**：围绕资产不变量与状态时间线、全模态维度单主参照权（`reference_authority`）、原子分镜切分、静态起幅（`keyframe_spec`）与动态增量（`action_delta`）、入镜/出镜咬合、多人空间站位与口型分离及独立后期图文层建模；随模型迭代波动的单镜时长上限、节拍基准与原生/后期声轨模式全部解耦为可选 `capabilities` 参数，零写死魔数、不耦合任何单一厂商提示词语法。
+- **AIGC 制片优先，但彻底模型无关与去时间滞后**：围绕资产不变量与状态时间线、全模态维度单主参照权（`reference_authority`）、原子分镜切分、静态起幅（`keyframe_spec`）与动态增量（`action_delta`）、入镜/出镜咬合、口型分离及独立后期图文层建模；随模型迭代波动的单镜时长上限、预警线、节拍基准与语速全部解耦为可选 `capabilities` 数值参数，零写死魔数、不耦合任何单一厂商提示词语法。
 - **中英双语原生（`zh` / `en` / `bilingual`）**：内建中文 `4.5 字/秒` 与英文 `140 词/分` 人类生理语速算术（支持项目与模板级覆盖）、2026 实证校准的中英高置信去 AI 味规则，双语项目自动校验译文完整性并在 `spec.md` 中英对照渲染。
 - **三层软硬分离防线**：
-  - **L1 `HARD`（确定性硬阻断，退出码 `1`，不可豁免）**：封闭 Schema、18 种隐形 Unicode 与标签块、占位符、资产/镜号唯一与永久退役镜号、DAG 无环、口型逻辑、图文防泄露、安全区坐标、时长守恒、按需单镜上限（仅显式配置 `max_shot_sec` 时生效）、语速算术、原文逐字硬锁与模板硬门。
-  - **L2 `Review-and-Ack`（有摩擦软门禁）**：动作过载与节拍密度（`BEATS`）、单镜内嵌伪切镜（`INTERNAL_CUT`）、画内文字与伪字幕防乱码（`IN_SCENE_TEXT`）、多人同框口型冲突（`MULTI_SPEAKER_LIP`）与空间调度缺失（`MULTI_SUBJECT_STAGING`）、AIGC 物理高危词（高精度正则并豁免防幽灵字幕/素面无标卫生锁）、节拍单调与转场连串、干聊/抽象串与高置信中英 AI 腔；未确认返 `1`，逐条写明具体理由 `ack` 后返 `0`（严禁通配符或敷衍泛词）。
+  - **L1 `HARD`（确定性硬阻断，退出码 `1`，不可豁免）**：封闭 Schema、18 种隐形 Unicode 与标签块、占位符、资产/镜号唯一与永久退役镜号、DAG 无环、口型逻辑、图文防泄露、安全区坐标、时长守恒、按需单镜上限（仅显式配置 `max_shot_sec` 时生效）、语速算术（含单句对白显式时窗）、原文逐字硬锁与模板硬门。
+  - **L2 `Review-and-Ack`（有摩擦软门禁）**：静态起幅防流动（`KEYFRAME_MOTION`）、节拍密度（`BEATS`）、多人同框可见口型冲突（`MULTI_SPEAKER_LIP`）、AIGC 物理高危词、节拍单调与转场连串、干聊/抽象串与高置信中英 AI 腔；未确认返 `1`，逐条写明具体理由 `ack` 后返 `0`（严禁通配符或敷衍泛词）。
   - **L3 独立新鲜上下文盲审**：正式终稿默认另开干净上下文盲审，无主观打分，每条 `Flat:` 必须附带 1–2 个沿用现有预算资产的可直接替换改法。
 - **零隐式模板猜测 & 白熊隔离**：未显式点名模板时物理隔离 `templates/`；初稿起草前绝不加载去 AI 味黑名单。
 - **零第三方依赖**：纯 Node.js 18+ 原生 ESM，无 `node_modules`，`skills/turbo-studio/` 目录可整包离线移植。
@@ -148,7 +148,7 @@ turbo-studio/
 
 | 入口 | 适用场景 | 核心路径 |
 | --- | --- | --- |
-| **`from_scratch`** | 只有初步想法、产品卖点或命题 | Gate 1（1–2 轮苏格拉底利问定调、锁 `rejected_stock_solution` 与 `hero_moment`）→ Gate 2（先放飞再巧译 AIGC、锁 `asset_bible`）→ Gate 3（节拍/声画/图文分层；15–30s 短片可合并 Gate 2/3） |
+| **`from_scratch`** | 只有初步想法、产品卖点或命题 | Gate 1（1–2 轮苏格拉底利问定调、锁 `rejected_stock_solution` 与 `hero_moment`）→ Gate 2（先放飞再巧译 AIGC、锁 `asset_bible`）→ Gate 3（节拍/声画/图文分层；15–45s 短片可合并 Gate 2/3） |
 | **`from_script`** | 已有定稿旁白、SRT、半成品脚本、MD 表、CSV 或 `.xlsx` | `ingest` 锁正文（`.xlsx` 先上游规范化为 CSV 或 `rows-json`）→ Gate 1（主动呈上 2–3 套反 PPT `visual_spine`）→ Gate 2（资产圣经与非机械跨镜映镜；擅改一字直报 `VERBATIM`，经用户同意后用 `stamp --refresh-lock --reason` 更新） |
 | **局部改稿** | 已有 `spec.json`，需局部调整 | 默认 `edit_permission = "faithful"`；移动镜头保原 `shot_id`，删镜进 `retired_ids` 永不回收；上游修改自动标红下游 `stale` |
 

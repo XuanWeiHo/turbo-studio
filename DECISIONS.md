@@ -1,6 +1,6 @@
 # `turbo-studio` 品味与设计决策总账（`DECISIONS.md`）
 
-> **文档用途**：集中归档 `turbo-studio` v1.0.0 构建过程中，所有未在架构 SPEC 写死、由各模块工程与创作实践敲定的细粒度设计与品味抉择。每条决策均记录**最终方案、否决的备选方案与取舍理由**，便于后续演进与复盘；后续阶段（Phase 5 端到端实测与终审）若产生新增决策，将按同一编号体例续写于文末。
+> **文档用途**：集中归档 `turbo-studio` 演进过程中未在架构 SPEC 写死的细粒度设计与品味抉择（注：`D-01`–`D-43` 为 v1.0 早期归档，当时分发目录曾名 `skill/`，现已统一迁至 `skills/turbo-studio/`；后续被取代的条目均在标题显式标明）。
 
 ---
 
@@ -16,7 +16,8 @@
 | 六、测试矩阵、固件体系与黄金快照 | `D-35` – `D-40` | 固件组织、黄金快照与端到端隔离测试 | `tests/fixtures/**`、`tests/golden/*.md`、`tests/*.test.mjs` |
 | 七、Phase 5 端到端实测与独立盲审 | `D-41` – `D-43` | 真实创作验收、新鲜上下文盲审标尺加固与 Windows 命令行实践 | `skill/references/critic-rubric.md`、Phase 5 三场景实测 |
 | 八、生产试跑修订 | `D-44` – `D-47` | 下列新决策优先于早期记录 | 双入口引擎、盲审与创作手册 |
-| 九、v1.1.0 去模型知识滞后架构升级 | `D-48` – `D-52` | 移除写死魔数、能力包络解耦与新一代多模态音画短板结构化设防 | `schema.mjs`、`hashes.mjs`、`validate.mjs`、`review.mjs`、`render.mjs`、`references/*.md` |
+| 九、v1.1.0 去模型知识滞后架构升级 | `D-48` – `D-52` | 移除写死魔数、能力包络解耦（部分启发式规则已于 `D-53` 减法收敛） | `schema.mjs`、`hashes.mjs`、`validate.mjs`、`review.mjs`、`render.mjs`、`references/*.md` |
+| 十、v1.1.1 确定性边界重划与减法收敛 | `D-53` | 剔除脆性语义正则与空壳配置、修复确定性漏洞并压缩热路径文档 | `review.mjs`、`validate.mjs`、`schema.mjs`、`hashes.mjs`、`render.mjs`、`workflow.mjs`、`turbo-studio.mjs`、`_example.mjs`、`references/*.md` |
 
 ---
 
@@ -325,9 +326,9 @@ init 复用摄取与封闭 Schema，TODO 防空稿放行。盲审只投影所需
 
 ## 九、v1.1.0 去模型知识滞后架构升级（`D-48` – `D-52`）
 
-### `D-48`｜彻底删除默认 `15s` 硬编码单镜上限，解耦为可选 `capabilities` 能力包络
+### `D-48`｜彻底删除默认 `15s` 硬编码单镜上限，解耦为可选 `capabilities` 能力包络（部分由 `D-53` 收敛）
 - **涉及模块**：`skills/turbo-studio/scripts/lib/{hashes,schema,validate,template-loader,render}.mjs`
-- **最终方案**：删除 `DEFAULT_MAX_SHOT_SEC = 15`；中性无配置态下 `max_shot_sec` 置为 `null`（不执行伪物理 L1 `SHOT_CAP` 硬阻断，View 1 显示 `未设限`）。在 `spec.json` 顶层新增可选封闭对象 `capabilities: { max_shot_sec?, warn_shot_sec?, min_beat_sec?, zh_cps?, en_wpm?, audio_mode? }`，与激活模板 `thresholds` 按最严交集（上限 `Math.min`、最小拍距 `Math.max`）合并；仅当 `capabilities` 非空时纳入 `concept` 阶段哈希，保持 `schema_version: "1.0"` 全部存量稿件指纹与兼容性零破坏。
+- **最终方案**：删除 `DEFAULT_MAX_SHOT_SEC = 15`；中性无配置态下 `max_shot_sec` 置为 `null`（不执行伪物理 L1 `SHOT_CAP` 硬阻断，View 1 显示 `未设限`）。在 `spec.json` 顶层新增可选封闭对象 `capabilities`（`D-53` 已删除空壳 `audio_mode`，收敛为纯 5 个确定性数值键：`max_shot_sec?`、`warn_shot_sec?`、`min_beat_sec?`、`zh_cps?`、`en_wpm?`），与激活模板 `thresholds` 按最严交集（上限 `Math.min`、最小拍距 `Math.max`）合并；仅当 `capabilities` 含有效非 `null` 键时纳入 `concept` 阶段哈希，保持 `schema_version: "1.0"` 全部存量稿件指纹与兼容性零破坏。
 - **否决备选**：将 `DEFAULT_MAX_SHOT_SEC` 从 `15` 硬编码替换为 `30` 或 `45`。
 - **取舍理由**：Q4-2026 多模态视频模型即便在同一季度、同一系列的高低档位之间也高度分化（20s / 30s / 45s 并存，且超长预览档常伴随关键帧/多参考/4K HDR 回退），任何写死的全局秒数魔数都会迅速再次过时或误放行低档管线；将时长上限与重抽预警（`warn_shot_sec` → `LONG_SHOT`）彻底退回按需可配置参数，才能实现真正的时间解耦。
 
@@ -337,25 +338,28 @@ init 复用摄取与封闭 Schema，TODO 防空稿放行。盲审只投影所需
 - **否决备选**：保留 L1 不可豁免硬阻断，或彻底删除节拍密度检查。
 - **取舍理由**：新一代模型在高动态武打与快切动作上已可承载 `< 2s/拍` 调度，L1 硬锁会迫使写手虚报 `action_beats: 1`；转为 L2 软门后既能继续拦住常规文戏/口播的动作堆砌，又给高动态镜头留出光明正大的导演 `ack` 通道。
 
-### `D-50`｜`NEGATIVE` 前置豁免防幽灵字幕与素面道具无标卫生锁
+### `D-50`｜`NEGATIVE` 解除对防幽灵字幕与素面道具无标锁的误拦（`D-53` 清理多余剥离死代码）
 - **涉及模块**：`skills/turbo-studio/scripts/lib/review.mjs`
-- **最终方案**：在 `NEGATIVE` 扫描前剥离显式防幽灵字幕与素面无标声明（`no subtitles / no captions / no on-screen text / no watermarks / without logos`、`无字幕 / 无花字 / 无水印 / 无外露标志`），仅对负向运镜/运动/人物/光线指令报警。
-- **否决备选**：继续一刀切拦截所有含 `no text / 无文字 / 无水印 / without logos` 的视觉描述。
-- **取舍理由**：重度多语训练的新一代视频模型（尤以 `9:16` 竖屏与对白生成）高频自发烧录幽灵字幕（Ghost Subtitles），显式禁字幕/禁水印锁及素面道具物理状态（“哑光外壳无标志”）属于正当防污染实践，不应与“不要推拉”类负向运动指令混为一谈。
+- **最终方案**：直接从 `NEGATIVE_EN_RE` / `NEGATIVE_ZH_RE` 移除 `text/logo/文字/标志/水印` 等词元，使防幽灵字幕与素面无标声明（`no subtitles / no on-screen text / no watermarks / without logos / 无字幕 / 无水印 / 无外露标志`）天然不命中 `NEGATIVE`；`D-53` 同步删除交集为空的前置剥离死代码 `NEGATIVE_HYGIENE_STRIP_RE`。
+- **否决备选**：继续一刀切拦截所有含 `no text / 无文字 / 无水印 / without logos` 的视觉描述，或保留与正则无交集的死代码清洗分支。
+- **取舍理由**：重度多语训练的视频模型高频自发烧录幽灵字幕，显式禁字幕/禁水印锁及素面道具物理状态属于正当防污染实践，不应与“不要推拉”类负向运动指令混为一谈。
 
-### `D-51`｜新增零魔数结构化 L2 防线：`INTERNAL_CUT` 与 `IN_SCENE_TEXT`
-- **涉及模块**：`skills/turbo-studio/scripts/lib/review.mjs`
-- **最终方案**：
-  1. `INTERNAL_CUT`：拦截塞进单个 `Shot` 视觉字段内的剪辑硬切/转场指令（`镜头切到 / 硬切至 / cut to close-up`）及分段秒表脚本（`0-4s...4-10s...`、`At 4s...At 10s...`），守住 `1 Shot = 1 原子机位单元`；
-  2. `IN_SCENE_TEXT`：独立于 `overlays` 是否为空，拦截纯视觉字段中的后期字幕/字卡指令、二维码/密集参数小字及未在入画 `asset_bible` 声明的非纯编号长引文排字（自动豁免 `留出空间落字幕` 负空间说明与入画资产既有短标识）。
-- **否决备选**：放任解除 15s 上限后将整段多切镜剧本写进单条 `Shot`，或仅靠 `overlays` 非空才运行的 `OVERLAY_LEAK` 守图文边界。
-- **取舍理由**：单次生成内硬写 `"cut to"` 与时间戳极易引发切口融化（Invisible Cut Morphing）与动作提前串位（Temporal Bleed），同时破坏关键帧锚定与局部重抽隔离；而 `overlays: []` 时的文字盲区则会直撞多词画内文本拼写畸变。两条规则均纯靠结构拓扑判定，零模型秒数魔数。
+### `D-51`｜*[Superseded by `D-53`]* 原 L2 `INTERNAL_CUT` 与 `IN_SCENE_TEXT`
+- **状态**：已于 `D-53` 彻底删除并退回工艺原则与 L3 独立盲审（原 `INTERNAL_CUT` 误杀长单镜标时与屏幕切换、漏判多类真实切镜；`IN_SCENE_TEXT` 叠 4 层正则仍自咬卫生锁且存在短路与绕过漏洞）。
 
-### `D-52`｜新增原生音画同出与多主体空间结构防线（`MULTI_SPEAKER_LIP`、`MULTI_SUBJECT_STAGING`、`AV_LOAD`、`NATIVE_AUDIO_MIX`）
+### `D-52`｜同镜多人可见口型结构防线 `MULTI_SPEAKER_LIP`（其余启发式项已于 `D-53` 清除）
 - **涉及模块**：`skills/turbo-studio/scripts/lib/{review,validate}.mjs`
+- **最终方案**：保留纯数据结构拓扑规则 L2 `MULTI_SPEAKER_LIP`（`shot:ID/dialogue`），并于 `D-53` 收紧重叠分支仅针对画内可见口型（`is_off_frame: false && mouth_visible: true`），同步在 `validate.mjs` 补齐 `dialogue[].start_sec/end_sec` 单句 `SPEECH` 窗口核验。原同批加入的 `MULTI_SUBJECT_STAGING`、`AV_LOAD`、`NATIVE_AUDIO_MIX` 因高误报/漏判及隐含魔数，已于 `D-53` 一并删除。
+
+---
+
+## 十、v1.1.1 确定性边界重划与减法收敛（`D-53`）
+
+### `D-53`｜剥离脆性自然语言启发式正则、清零确定性漏洞并瘦身热路径文档
+- **涉及模块**：`skills/turbo-studio/scripts/lib/{review,validate,schema,hashes,render,workflow,selftest}.mjs`、`skills/turbo-studio/scripts/turbo-studio.mjs`、`skills/turbo-studio/templates/{_example.mjs,CONTRACT.md}`、`skills/turbo-studio/references/{craft-and-aigc-pitfalls,spec-schema,workflow-shift-left,critic-rubric}.md`、`skills/turbo-studio/SKILL.md`、`README.md`、`tests/production.test.mjs`
 - **最终方案**：
-  1. L2 `MULTI_SPEAKER_LIP`（`shot:ID/dialogue`）：同镜 `>= 2` 名不同角色均为画内可见口型且缺严格错开的 `start_sec/end_sec` 时窗（或任意同镜对白显式时窗重叠）时触发复核；
-  2. L2 `MULTI_SUBJECT_STAGING`（`shot:ID`）：同镜 `>= 2` 名角色入画但 `staging` 为空且 `keyframe_spec` 缺左右/前景后景空间方位词时触发复核；
-  3. 非阻塞建议 `AV_LOAD` 与 `NATIVE_AUDIO_MIX`：针对并发指令过载（画内可见口型 + 多拍动作 + 运动运镜）及 `audio_mode: "native"` 下有声镜叠配乐黏连给出零魔数前置预警。
-- **否决备选**：写死“单镜可见口型不得超过 8 秒”或“参考资产不得超过 N 个”的新硬编码阈值。
-- **取舍理由**：口型漂移秒数与参考上限随模型季更持续变化，不宜硬编码；而“同镜双人无时窗同时张嘴”“多人同框无空间方位”“高并发动作+运动运镜+口型抢注意力”“原生单通配乐与人声混死难剥离”是跨模型成立的结构性冲突，用拓扑规则设防既精准低误报又永不过时。
+  1. **删除脆性正则与空壳配置**：彻底删除 `IN_SCENE_TEXT`（连同 `NEGATIVE_HYGIENE_STRIP_RE` / `negCleaned` 死代码）、`MULTI_SUBJECT_STAGING`、`INTERNAL_CUT`、`ACTION_LOAD`、`AV_LOAD`、`NATIVE_AUDIO_MIX` 及无校验消费者的 `capabilities.audio_mode`（`capabilities` 收敛为 5 个全具算术消费者的数值键），并将空间站位、单镜硬切混写与画内排字合理性归还 L3 盲审 Step 1；同时停止向 L3 `criticPacket` 透传其不消费的 `capabilities`。
+  2. **修复 6 项确定性缺陷**：① `dialogue[].start_sec/end_sec` 补单句 `SPEECH` 窗口核验防 `0.1s` 假窗绕过；② `MULTI_SPEAKER_LIP` 重叠判定限定于画内可见口型；③ 跨源合并 `warn_shot_sec > max_shot_sec` 自动置 `null` 消除倒挂；④ `hashes.mjs` 过滤空/全 `null` `capabilities` 统一哈希口径；⑤ `turbo-studio.mjs` 修正退出码 2 错误信封将 `critic` 错标为 `template`；⑥ `render.mjs` View 1 与 `_example.mjs` 统一遵循最严交集有效阈值。
+  3. **热路径瘦身与真单源**：大幅压缩 `craft-and-aigc-pitfalls.md`（剔除 Q4-2026 特定厂商 API 计费/档位细节及与 `spec-schema.md` 重复的规则定义），全仓清理旧 `skill/` 路径与数量/时长口径漂移。
+- **否决备选**：继续在 `review.mjs` 上叠加前置剥离正则与反黑名单补丁、为 `audio_mode: "hybrid"` 硬造差异逻辑，或在 5 份手册间继续手工同步多份规则表。
+- **取舍理由**：确定性 CLI 的护城河在结构、算术、拓扑与逐字锁稿；用正则硬裁自由自然语言语义必然陷入“误报 → 补反黑名单 → 新漏判/膨胀”的死循环。按核心症结做减法收敛，既守住高信噪比护栏，又显著降低热路径上下文开销。

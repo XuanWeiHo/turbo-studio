@@ -5,7 +5,6 @@ export const LANGUAGES = ["zh", "en", "bilingual"];
 export const EDIT_PERMISSIONS = ["faithful", "visual", "pacing", "story", "rewrite"];
 export const SOURCE_FORMATS = ["text", "srt", "csv", "md-table", "rows-json"];
 export const SOURCE_PROVENANCES = ["source_fact", "agent_authored"];
-export const AUDIO_MODES = ["native", "post", "hybrid"];
 export const DECISION_PHASES = ["concept", "assets", "shots", "lock", "review", "template", "general"];
 
 const FORBIDDEN_PROTO_KEYS = new Set(["__proto__", "constructor", "prototype"]);
@@ -46,7 +45,7 @@ const LOCKED_ROW_KEYS = new Set(["row_id", "text", "visual_note", "start_sec", "
 const HOOK_VARIANT_KEYS = new Set(["id", "label", "opening_visual", "opening_line", "translation", "target_hook_sec"]);
 const ACTIVE_TEMPLATE_KEYS = new Set(["ref", "params"]);
 const SAFE_ZONES_KEYS = new Set(["top", "right", "bottom", "left"]);
-const CAPABILITIES_KEYS = new Set(["max_shot_sec", "warn_shot_sec", "min_beat_sec", "zh_cps", "en_wpm", "audio_mode"]);
+const CAPABILITIES_KEYS = new Set(["max_shot_sec", "warn_shot_sec", "min_beat_sec", "zh_cps", "en_wpm"]);
 const ASSET_BIBLE_KEYS = new Set(["characters", "locations", "props"]);
 const ASSET_ITEM_KEYS = new Set(["id", "name", "invariants", "state_timeline", "voice_id", "reference_authority"]);
 const STATE_TIMELINE_KEYS = new Set(["at", "state"]);
@@ -181,11 +180,6 @@ function validateCapabilitiesObj(errors, cap, path) {
     cap.warn_shot_sec > cap.max_shot_sec
   ) {
     addError(errors, `${path}.warn_shot_sec`, "capabilities.warn_shot_sec cannot exceed capabilities.max_shot_sec");
-  }
-  if (hasOwn(cap, "audio_mode") && cap.audio_mode !== undefined && cap.audio_mode !== null) {
-    if (!AUDIO_MODES.includes(cap.audio_mode)) {
-      addError(errors, `${path}.audio_mode`, `capabilities.audio_mode must be one of: ${AUDIO_MODES.join(", ")} (or null)`);
-    }
   }
 }
 

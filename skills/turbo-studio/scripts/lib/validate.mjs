@@ -421,7 +421,8 @@ export async function validateForRender(spec, { baseDir = process.cwd() } = {}) 
 
   const capWarn = posNum(cap.warn_shot_sec);
   const tplWarn = posNum(thresholds.warn_shot_sec);
-  const warnShotSec = capWarn !== null && tplWarn !== null ? Math.min(capWarn, tplWarn) : (capWarn ?? tplWarn);
+  const rawWarnShotSec = capWarn !== null && tplWarn !== null ? Math.min(capWarn, tplWarn) : (capWarn ?? tplWarn);
+  const warnShotSec = maxShotSec !== null && rawWarnShotSec !== null && rawWarnShotSec > maxShotSec ? null : rawWarnShotSec;
 
   const capBeat = posNum(cap.min_beat_sec);
   const tplBeat = posNum(thresholds.min_beat_sec);
@@ -438,7 +439,6 @@ export async function validateForRender(spec, { baseDir = process.cwd() } = {}) 
   const tplEn = posNum(thresholds.en_wpm);
   const enWpm = tplEn !== null && capEn !== null ? Math.min(capEn, tplEn) : (tplEn ?? capEn ?? DEFAULT_EN_WPM);
 
-  const audioMode = ["native", "post", "hybrid"].includes(cap.audio_mode) ? cap.audio_mode : null;
   const rates = { zh_cps: zhCps, en_wpm: enWpm };
 
   const effectiveSafeZones = resolveSafeZones(spec?.safe_zones, thresholds.safe_zones, hardErrors);
@@ -664,6 +664,7 @@ export async function validateForRender(spec, { baseDir = process.cwd() } = {}) 
             message: 'Bilingual mode requires a non-empty translation for every dialogue line',
           });
         }
+        const lineSec = estimateBilingualSpeechSec(line.text ?? "", line.translation ?? "", rates);
         const hasDlgStart = line.start_sec !== undefined;
         const hasDlgEnd = line.end_sec !== undefined;
         if (hasDlgStart !== hasDlgEnd) {
@@ -685,9 +686,18 @@ export async function validateForRender(spec, { baseDir = process.cwd() } = {}) 
               target: dp,
               message: `Dialogue window [${line.start_sec}, ${line.end_sec}] falls outside shot interval [${cumStart}, ${cumEnd}]`,
             });
+          } else {
+            const dlgWindow = line.end_sec - line.start_sec;
+            if (lineSec > dlgWindow + EPS) {
+              hardErrors.push({
+                rule_id: "SPEECH",
+                target: dp,
+                message: `Estimated dialogue line duration (${lineSec.toFixed(2)}s) exceeds its explicit window [${line.start_sec}, ${line.end_sec}] (${dlgWindow.toFixed(2)}s)`,
+              });
+            }
           }
         }
-        shotDialogueSec += estimateBilingualSpeechSec(line.text ?? "", line.translation ?? "", rates);
+        shotDialogueSec += lineSec;
       });
     }
     totalDialogueSec += shotDialogueSec;
@@ -806,49 +816,6 @@ export async function validateForRender(spec, { baseDir = process.cwd() } = {}) 
         rule_id: locked ? "PACE" : "SPEECH",
         target: sp,
         message: `Combined dialogue (${shotDialogueSec.toFixed(2)}s) and voiceover (${shotVoSec.toFixed(2)}s) exceed shot duration (${dur.toFixed(2)}s)`,
-      });
-    }
-
-    // AV_LOAD & NATIVE_AUDIO_MIX non-blocking advisories (zero magic duration ceilings)
-    const visibleLipSec = Array.isArray(shot.dialogue)
-      ? shot.dialogue.reduce(
-          (acc, l) =>
-            l && l.is_off_frame === false && l.mouth_visible === true
-              ? acc + estimateBilingualSpeechSec(l.text ?? "", l.translation ?? "", rates)
-              : acc,
-          0,
-        )
-      : 0;
-    const camMove = typeof shot.motion_spec?.camera_move === "string" ? shot.motion_spec.camera_move.trim() : "";
-    const isStaticCam =
-      camMove === "" ||
-      /^(?:固定|定机|三脚架固定|机位稳如|静置|静止|locked|static|tripod|stationary)/i.test(camMove);
-    if (
-      audioMode !== "post" &&
-      dur > 0 &&
-      visibleLipSec > 0 &&
-      Number.isInteger(beats) &&
-      !isStaticCam &&
-      ((audioMode === "native" && beats >= 3) || beats >= 4 || (beats >= 3 && visibleLipSec / dur > 0.85))
-    ) {
-      advisories.push({
-        rule_id: "AV_LOAD",
-        target: sp,
-        message: "Concurrent on-frame visible lip-sync, multi-beat physical choreography, and active camera movement in one shot risk instruction priority drop and lip-sync drift; verify in qa_watch or split across cuts.",
-      });
-    }
-
-    const musicCue = typeof shot.music_cue === "string" ? shot.music_cue.trim() : "";
-    const isSilentMusic =
-      musicCue === "" ||
-      /^(?:静默|静音|留白|无|无配乐|无音乐|原生环境声无配乐|配乐(?:干脆)?抽空|短暂抽空|silent|silence|none|no\s+music|mute|music\s+drops?\s+out)/i.test(
-        musicCue,
-      );
-    if (audioMode === "native" && (shotDialogueSec > 0 || shotVoSec > 0) && !isSilentMusic) {
-      advisories.push({
-        rule_id: "NATIVE_AUDIO_MIX",
-        target: `${sp}.music_cue`,
-        message: "Native single-pass BGM on a spoken shot risks masking lip-sync clarity and creating abrupt music jumps at edit seams; consider generating clean dialogue/Foley natively and laying BGM in post.",
       });
     }
 
@@ -1101,7 +1068,6 @@ export async function validateForRender(spec, { baseDir = process.cwd() } = {}) 
       max_shot_sec: maxShotSec,
       warn_shot_sec: warnShotSec,
       min_beat_sec: minBeatSec,
-      audio_mode: audioMode,
       zh_cps: zhCps,
       en_wpm: enWpm,
       total_vo_sec: round2(totalVoSec),

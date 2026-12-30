@@ -690,7 +690,7 @@ async function main() {
   const cmd = argv[0];
   let commandLabel = cmd ?? "help";
   if ((cmd === "template" || cmd === "critic") && argv[1] && !argv[1].startsWith("-")) {
-    commandLabel = `template ${argv[1]}`;
+    commandLabel = `${cmd} ${argv[1]}`;
   }
 
   if (!cmd || cmd === "--help" || cmd === "-h") {

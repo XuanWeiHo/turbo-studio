@@ -145,7 +145,18 @@ export function sha256Hex(input) {
   return createHash("sha256").update(String(input), "utf8").digest("hex");
 }
 
+function normalizeCapabilitiesForHash(cap) {
+  if (!cap || typeof cap !== "object" || Array.isArray(cap)) return null;
+  const clean = {};
+  for (const key of Object.keys(cap)) {
+    const v = cap[key];
+    if (v !== null && v !== undefined) clean[key] = v;
+  }
+  return Object.keys(clean).length > 0 ? clean : null;
+}
+
 function buildConceptSlice(spec) {
+  const normCap = normalizeCapabilitiesForHash(spec?.capabilities);
   return {
     schema_version: spec?.schema_version ?? null,
     title: spec?.title ?? null,
@@ -162,9 +173,7 @@ function buildConceptSlice(spec) {
     active_template: spec?.active_template ?? null,
     template_data: spec?.template_data ?? null,
     safe_zones: spec?.safe_zones ?? null,
-    ...(spec?.capabilities !== null && spec?.capabilities !== undefined
-      ? { capabilities: spec.capabilities }
-      : {}),
+    ...(normCap ? { capabilities: normCap } : {}),
   };
 }
 
