@@ -137,6 +137,19 @@ export function renderSpecMarkdown(spec, report, templateSection = null) {
   } else {
     lines.push("| 激活模板 (active_template) | 无（纯中性底线运行） |");
   }
+  if (safeSpec.capabilities && typeof safeSpec.capabilities === "object" && !Array.isArray(safeSpec.capabilities)) {
+    const capParts = [];
+    const cap = safeSpec.capabilities;
+    if (typeof cap.max_shot_sec === "number") capParts.push(`单镜上限: ${fmtSec(cap.max_shot_sec)}`);
+    if (typeof cap.warn_shot_sec === "number") capParts.push(`重抽预警: ${fmtSec(cap.warn_shot_sec)}`);
+    if (typeof cap.min_beat_sec === "number") capParts.push(`最小拍长: ${fmtSec(cap.min_beat_sec)}`);
+    if (typeof cap.zh_cps === "number") capParts.push(`中文语速: ${cap.zh_cps} 字/秒`);
+    if (typeof cap.en_wpm === "number") capParts.push(`英文语速: ${cap.en_wpm} 词/分`);
+    if (typeof cap.audio_mode === "string") capParts.push(`声轨模式: ${cap.audio_mode}`);
+    if (capParts.length > 0) {
+      lines.push(`| 管线能力配置 (capabilities) | ${escapeMdCell(capParts.join("｜"))} |`);
+    }
+  }
   if (safeSpec.entry_mode === "from_script" && safeSpec.locked_source) {
     const ls = safeSpec.locked_source;
     const rowCount = Array.isArray(ls.rows) ? ls.rows.length : 0;
@@ -151,8 +164,12 @@ export function renderSpecMarkdown(spec, report, templateSection = null) {
   lines.push("| 目标时长 | 实算总时长 | 镜数 | 单镜上限 | 估算旁白时长 | 估算对白时长 | 估算口播总时长 | 语速基准 | 镜长变异系数 CV |");
   lines.push("| --- | --- | --- | --- | --- | --- | --- | --- | --- |");
   const cvDisplay = typeof metrics.duration_cv === "number" ? metrics.duration_cv.toFixed(4) : "N/A (<3镜)";
+  const maxShotDisplay =
+    typeof metrics.max_shot_sec === "number" && Number.isFinite(metrics.max_shot_sec)
+      ? fmtSec(metrics.max_shot_sec)
+      : "未设限";
   lines.push(
-    `| ${fmtSec(metrics.target_duration_sec ?? safeSpec.target_duration_sec)} | ${fmtSec(metrics.total_duration_sec)} | ${metrics.shot_count ?? shots.length} | ${fmtSec(metrics.max_shot_sec ?? 15)} | ${fmtSec(metrics.total_vo_sec ?? 0)} | ${fmtSec(metrics.total_dialogue_sec ?? 0)} | ${fmtSec(metrics.total_spoken_sec ?? 0)} | 中文 ${metrics.zh_cps ?? 4.5} 字/秒 · 英文 ${metrics.en_wpm ?? 140} 词/分 | ${cvDisplay} |`,
+    `| ${fmtSec(metrics.target_duration_sec ?? safeSpec.target_duration_sec)} | ${fmtSec(metrics.total_duration_sec)} | ${metrics.shot_count ?? shots.length} | ${maxShotDisplay} | ${fmtSec(metrics.total_vo_sec ?? 0)} | ${fmtSec(metrics.total_dialogue_sec ?? 0)} | ${fmtSec(metrics.total_spoken_sec ?? 0)} | 中文 ${metrics.zh_cps ?? 4.5} 字/秒 · 英文 ${metrics.en_wpm ?? 140} 词/分 | ${cvDisplay} |`,
   );
   lines.push("");
 

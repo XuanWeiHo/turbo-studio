@@ -2,7 +2,7 @@
 
 > **100% 独立设计、零第三方依赖（Node.js 18+ 纯 ESM `.mjs`）、模型无关且 AIGC 制片优先的全能剧本与导演级制作方案（Spec）生成 Skill。**
 
-`turbo-studio` 服务于 15 秒至 15 分钟的商业广告、产品发布片、叙事科普/口播与 AIGC 概念短片（架构不硬锁 900 秒上限），打通两条高频创作入口——既能从零想法挖出反俗套全案（`from_scratch`），也能一字不改锁住既定旁白或表格脚本，设计连贯、反 PPT 的视觉母线（`from_script`）；最终通过单源 `spec.json` 与确定性 CLI 渲染出可直接交接下游生图、生视频、配音与剪辑工装的六视图导演制作手册 `spec.md`。
+`turbo-studio` 服务于短贴片、短视频至 15 分钟+中长片规模的商业广告、产品发布片、叙事科普/口播与 AIGC 概念片（架构零写死单镜或总长硬顶），打通两条高频创作入口——既能从零想法挖出反俗套全案（`from_scratch`），也能一字不改锁住既定旁白或表格脚本，设计连贯、反 PPT 的视觉母线（`from_script`）；最终通过单源 `spec.json` 与确定性 CLI 渲染出可直接交接下游多模态音画同出视频生成、关键帧生图、分轨配音与后期剪辑工装的六视图导演制作手册 `spec.md`。
 
 ---
 
@@ -78,11 +78,11 @@ node scripts/sync-skill.mjs --target claude --project /path/to/your-project
 ## 二、核心设计原则
 
 - **彻底中性的工业底线**：核心不预设固定风格腔调，靠动态定调（`tone_anchor`）与轻赛道开关（`dramatic` / `commercial_info` / `hybrid`）适配不同选题，只守住「逻辑闭环、视听成立、AIGC 可落地」。
-- **AIGC 制片优先，但模型无关**：围绕资产不变量与状态时间线、单主参照权（`reference_authority`）、单镜时长切分、静态起幅（`keyframe_spec`）与动态增量（`action_delta`）、入镜/出镜咬合、画内/画外口型分离及独立后期图文层建模，不耦合任何单一厂商提示词语法。
-- **中英双语原生（`zh` / `en` / `bilingual`）**：内建中文 `4.5 字/秒` 与英文 `140 词/分` 语速算术、2026 实证校准的中英高置信去 AI 味规则，双语项目自动校验译文完整性并在 `spec.md` 中英对照渲染。
+- **AIGC 制片优先，但彻底模型无关与去时间滞后**：围绕资产不变量与状态时间线、全模态维度单主参照权（`reference_authority`）、原子分镜切分、静态起幅（`keyframe_spec`）与动态增量（`action_delta`）、入镜/出镜咬合、多人空间站位与口型分离及独立后期图文层建模；随模型迭代波动的单镜时长上限、节拍基准与原生/后期声轨模式全部解耦为可选 `capabilities` 参数，零写死魔数、不耦合任何单一厂商提示词语法。
+- **中英双语原生（`zh` / `en` / `bilingual`）**：内建中文 `4.5 字/秒` 与英文 `140 词/分` 人类生理语速算术（支持项目与模板级覆盖）、2026 实证校准的中英高置信去 AI 味规则，双语项目自动校验译文完整性并在 `spec.md` 中英对照渲染。
 - **三层软硬分离防线**：
-  - **L1 `HARD`（确定性硬阻断，退出码 `1`，不可豁免）**：封闭 Schema、18 种隐形 Unicode 与标签块、占位符、资产/镜号唯一与永久退役镜号、DAG 无环、口型逻辑、图文防泄露、安全区坐标、时长守恒、动作拍数、语速算术、原文逐字硬锁与模板硬门。
-  - **L2 `Review-and-Ack`（有摩擦软门禁）**：AIGC 物理高危词（高精度正则防误报）、节拍单调与转场连串、干聊/抽象串与高置信中英 AI 腔；未确认返 `1`，逐条写明具体理由 `ack` 后返 `0`（严禁通配符或敷衍泛词）。
+  - **L1 `HARD`（确定性硬阻断，退出码 `1`，不可豁免）**：封闭 Schema、18 种隐形 Unicode 与标签块、占位符、资产/镜号唯一与永久退役镜号、DAG 无环、口型逻辑、图文防泄露、安全区坐标、时长守恒、按需单镜上限（仅显式配置 `max_shot_sec` 时生效）、语速算术、原文逐字硬锁与模板硬门。
+  - **L2 `Review-and-Ack`（有摩擦软门禁）**：动作过载与节拍密度（`BEATS`）、单镜内嵌伪切镜（`INTERNAL_CUT`）、画内文字与伪字幕防乱码（`IN_SCENE_TEXT`）、多人同框口型冲突（`MULTI_SPEAKER_LIP`）与空间调度缺失（`MULTI_SUBJECT_STAGING`）、AIGC 物理高危词（高精度正则并豁免防幽灵字幕/素面无标卫生锁）、节拍单调与转场连串、干聊/抽象串与高置信中英 AI 腔；未确认返 `1`，逐条写明具体理由 `ack` 后返 `0`（严禁通配符或敷衍泛词）。
   - **L3 独立新鲜上下文盲审**：正式终稿默认另开干净上下文盲审，无主观打分，每条 `Flat:` 必须附带 1–2 个沿用现有预算资产的可直接替换改法。
 - **零隐式模板猜测 & 白熊隔离**：未显式点名模板时物理隔离 `templates/`；初稿起草前绝不加载去 AI 味黑名单。
 - **零第三方依赖**：纯 Node.js 18+ 原生 ESM，无 `node_modules`，`skills/turbo-studio/` 目录可整包离线移植。
@@ -162,7 +162,7 @@ turbo-studio/
 
 ```bash
 # 新项目二选一，可将 script.csv 换成已生成的 locked.json
-node skills/turbo-studio/scripts/turbo-studio.mjs init --title 夜班 --duration 30 --mode dramatic --out spec.json
+node skills/turbo-studio/scripts/turbo-studio.mjs init --title 夜班 --duration 30 [--shot-sec 5] --mode dramatic --out spec.json
 node skills/turbo-studio/scripts/turbo-studio.mjs init --from script.csv --out spec.json
 
 # 1. 校验 spec.json（L1 / L2 / 锁稿 / 模板 / ack）

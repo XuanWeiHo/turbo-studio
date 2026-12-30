@@ -1,6 +1,6 @@
 import {
   DEFAULT_EN_WPM,
-  DEFAULT_MAX_SHOT_SEC,
+  DEFAULT_MIN_BEAT_SEC,
   DEFAULT_ZH_CPS,
   detectStalePhases,
   estimateBilingualSpeechSec,
@@ -282,7 +282,7 @@ function groupReviews(items, shots) {
     const m = /^shots\[(\d+)\](?:\.(.+))?$/.exec(item.target);
     const id = m && shots[Number(m[1])]?.shot_id;
     const field = m?.[2] ?? "";
-    const visual = /^(?:keyframe_spec|staging|motion_spec\.(?:action_delta|camera_move|entry_state|end_state))$/.test(field);
+    const visual = /^(?:keyframe_spec|staging|motion_spec\.(?:action_delta|camera_move|action_beats|entry_state|end_state))$/.test(field);
     const target = typeof id === "string" ? "shot:" + id.replaceAll("%", "%25").replaceAll("/", "%2F").replaceAll("*", "%2A")
       + (!field || visual ? "" : "/" + field) : item.target;
     const key = JSON.stringify([item.rule_id, target]);
@@ -410,9 +410,35 @@ export async function validateForRender(spec, { baseDir = process.cwd() } = {}) 
   }
 
   const thresholds = compiledBundle?.compiled?.thresholds ?? {};
-  const zhCps = typeof thresholds.zh_cps === "number" ? thresholds.zh_cps : DEFAULT_ZH_CPS;
-  const enWpm = typeof thresholds.en_wpm === "number" ? thresholds.en_wpm : DEFAULT_EN_WPM;
-  const maxShotSec = typeof thresholds.max_shot_sec === "number" ? thresholds.max_shot_sec : DEFAULT_MAX_SHOT_SEC;
+  const cap =
+    spec?.capabilities && typeof spec.capabilities === "object" && !Array.isArray(spec.capabilities)
+      ? spec.capabilities
+      : {};
+  const posNum = (v) => (typeof v === "number" && Number.isFinite(v) && v > 0 ? v : null);
+  const capMax = posNum(cap.max_shot_sec);
+  const tplMax = posNum(thresholds.max_shot_sec);
+  const maxShotSec = capMax !== null && tplMax !== null ? Math.min(capMax, tplMax) : (capMax ?? tplMax);
+
+  const capWarn = posNum(cap.warn_shot_sec);
+  const tplWarn = posNum(thresholds.warn_shot_sec);
+  const warnShotSec = capWarn !== null && tplWarn !== null ? Math.min(capWarn, tplWarn) : (capWarn ?? tplWarn);
+
+  const capBeat = posNum(cap.min_beat_sec);
+  const tplBeat = posNum(thresholds.min_beat_sec);
+  const minBeatSec =
+    capBeat !== null && tplBeat !== null
+      ? Math.max(capBeat, tplBeat)
+      : (tplBeat ?? capBeat ?? DEFAULT_MIN_BEAT_SEC);
+
+  const capZh = posNum(cap.zh_cps);
+  const tplZh = posNum(thresholds.zh_cps);
+  const zhCps = tplZh !== null && capZh !== null ? Math.min(capZh, tplZh) : (tplZh ?? capZh ?? DEFAULT_ZH_CPS);
+
+  const capEn = posNum(cap.en_wpm);
+  const tplEn = posNum(thresholds.en_wpm);
+  const enWpm = tplEn !== null && capEn !== null ? Math.min(capEn, tplEn) : (tplEn ?? capEn ?? DEFAULT_EN_WPM);
+
+  const audioMode = ["native", "post", "hybrid"].includes(cap.audio_mode) ? cap.audio_mode : null;
   const rates = { zh_cps: zhCps, en_wpm: enWpm };
 
   const effectiveSafeZones = resolveSafeZones(spec?.safe_zones, thresholds.safe_zones, hardErrors);
@@ -545,25 +571,32 @@ export async function validateForRender(spec, { baseDir = process.cwd() } = {}) 
       }
     }
 
-    // SHOT_CAP
+    // SHOT_CAP (L1 HARD only when maxShotSec is explicitly configured via capabilities or active_template)
     const headHandle = typeof shot.head_handle_sec === "number" && Number.isFinite(shot.head_handle_sec) ? shot.head_handle_sec : 0;
     const tailHandle = typeof shot.tail_handle_sec === "number" && Number.isFinite(shot.tail_handle_sec) ? shot.tail_handle_sec : 0;
     const genTotal = dur + headHandle + tailHandle;
-    if (dur > 0 && genTotal > maxShotSec + EPS) {
+    if (maxShotSec !== null && dur > 0 && genTotal > maxShotSec + EPS) {
       hardErrors.push({
         rule_id: "SHOT_CAP",
         target: `${sp}.duration_sec`,
-        message: `Total generation duration ${genTotal.toFixed(3)}s (duration ${dur} + handles ${headHandle}+${tailHandle}) exceeds max_shot_sec (${maxShotSec}s)`,
+        message: `Total generation duration ${genTotal.toFixed(3)}s (duration ${dur} + handles ${headHandle}+${tailHandle}) exceeds configured max_shot_sec (${maxShotSec}s)`,
+      });
+    } else if (warnShotSec !== null && dur > 0 && genTotal > warnShotSec + EPS) {
+      advisories.push({
+        rule_id: "LONG_SHOT",
+        target: `${sp}.duration_sec`,
+        message: `Total generation duration ${genTotal.toFixed(3)}s exceeds warn_shot_sec (${warnShotSec}s); long single-pass takes carry higher mid-clip drift and non-refundable retake cost.`,
       });
     }
 
-    // BEATS
+    // BEATS (L2 Review-and-Ack: action beat density against min_beat_sec)
     const beats = shot.motion_spec?.action_beats;
-    if (dur > 0 && Number.isInteger(beats) && beats > Math.max(1, Math.floor(dur / 2))) {
-      hardErrors.push({
+    const maxRecommendedBeats = dur > 0 ? Math.max(1, Math.floor((dur + EPS) / minBeatSec)) : 1;
+    if (dur > 0 && Number.isInteger(beats) && beats > maxRecommendedBeats) {
+      rawReviewRequired.push({
         rule_id: "BEATS",
         target: `${sp}.motion_spec.action_beats`,
-        message: `action_beats (${beats}) exceeds ${Math.max(1, Math.floor(dur / 2))} for ${dur}s`,
+        message: `action_beats (${beats}) exceeds ${maxRecommendedBeats} for ${dur}s (min_beat_sec=${minBeatSec}s); split shot, trim beats, or ack intentional high-tempo choreography.`,
       });
     }
 
@@ -773,6 +806,49 @@ export async function validateForRender(spec, { baseDir = process.cwd() } = {}) 
         rule_id: locked ? "PACE" : "SPEECH",
         target: sp,
         message: `Combined dialogue (${shotDialogueSec.toFixed(2)}s) and voiceover (${shotVoSec.toFixed(2)}s) exceed shot duration (${dur.toFixed(2)}s)`,
+      });
+    }
+
+    // AV_LOAD & NATIVE_AUDIO_MIX non-blocking advisories (zero magic duration ceilings)
+    const visibleLipSec = Array.isArray(shot.dialogue)
+      ? shot.dialogue.reduce(
+          (acc, l) =>
+            l && l.is_off_frame === false && l.mouth_visible === true
+              ? acc + estimateBilingualSpeechSec(l.text ?? "", l.translation ?? "", rates)
+              : acc,
+          0,
+        )
+      : 0;
+    const camMove = typeof shot.motion_spec?.camera_move === "string" ? shot.motion_spec.camera_move.trim() : "";
+    const isStaticCam =
+      camMove === "" ||
+      /^(?:固定|定机|三脚架固定|机位稳如|静置|静止|locked|static|tripod|stationary)/i.test(camMove);
+    if (
+      audioMode !== "post" &&
+      dur > 0 &&
+      visibleLipSec > 0 &&
+      Number.isInteger(beats) &&
+      !isStaticCam &&
+      ((audioMode === "native" && beats >= 3) || beats >= 4 || (beats >= 3 && visibleLipSec / dur > 0.85))
+    ) {
+      advisories.push({
+        rule_id: "AV_LOAD",
+        target: sp,
+        message: "Concurrent on-frame visible lip-sync, multi-beat physical choreography, and active camera movement in one shot risk instruction priority drop and lip-sync drift; verify in qa_watch or split across cuts.",
+      });
+    }
+
+    const musicCue = typeof shot.music_cue === "string" ? shot.music_cue.trim() : "";
+    const isSilentMusic =
+      musicCue === "" ||
+      /^(?:静默|静音|留白|无|无配乐|无音乐|原生环境声无配乐|配乐(?:干脆)?抽空|短暂抽空|silent|silence|none|no\s+music|mute|music\s+drops?\s+out)/i.test(
+        musicCue,
+      );
+    if (audioMode === "native" && (shotDialogueSec > 0 || shotVoSec > 0) && !isSilentMusic) {
+      advisories.push({
+        rule_id: "NATIVE_AUDIO_MIX",
+        target: `${sp}.music_cue`,
+        message: "Native single-pass BGM on a spoken shot risks masking lip-sync clarity and creating abrupt music jumps at edit seams; consider generating clean dialogue/Foley natively and laying BGM in post.",
       });
     }
 
@@ -1023,6 +1099,9 @@ export async function validateForRender(spec, { baseDir = process.cwd() } = {}) 
       total_duration_sec: Math.round(totalDuration * 1000) / 1000,
       shot_count: shots.length,
       max_shot_sec: maxShotSec,
+      warn_shot_sec: warnShotSec,
+      min_beat_sec: minBeatSec,
+      audio_mode: audioMode,
       zh_cps: zhCps,
       en_wpm: enWpm,
       total_vo_sec: round2(totalVoSec),

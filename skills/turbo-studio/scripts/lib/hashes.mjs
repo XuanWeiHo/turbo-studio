@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 
 export const DEFAULT_ZH_CPS = 4.5;
 export const DEFAULT_EN_WPM = 140;
-export const DEFAULT_MAX_SHOT_SEC = 15;
+export const DEFAULT_MIN_BEAT_SEC = 2;
 
 const ZH_STAGE_CUE_PATTERNS = [
   /^(?:停顿|略停|微停|短停|长停|停|顿|气口|换气|吸气|呼气|叹气|叹一口气|深吸一口气|静默|沉默|留白|空拍|停顿一下)(?:\s*\d+(?:\.\d+)?\s*(?:秒钟|秒|s|拍)?)?$/i,
@@ -162,6 +162,9 @@ function buildConceptSlice(spec) {
     active_template: spec?.active_template ?? null,
     template_data: spec?.template_data ?? null,
     safe_zones: spec?.safe_zones ?? null,
+    ...(spec?.capabilities !== null && spec?.capabilities !== undefined
+      ? { capabilities: spec.capabilities }
+      : {}),
   };
 }
 

@@ -39,8 +39,23 @@
 | `active_template` | `null \| { ref, params }` | 可选；`ref` 为内置名或显式本地 `.mjs` 路径（相对 `spec.json` 所在目录），`params` 仅允许 `string \| number \| boolean` 值 |
 | `template_data` | `null \| Record<string, unknown>` | 可选；存放激活模板声明的 `required_fields` 与扩展数据（全树同样受隐形字符与占位符扫描） |
 | `safe_zones` | `null \| { top, right, bottom, left }` | 可选；每项须为 `[0, 1)` 数值，且 `left + right < 1`、`top + bottom < 1` |
+| `capabilities` | `null \| Capabilities` | 可选；按目标生成管线解耦配置能力包络与声轨模式（省略或 `null` 时核心不设写死单镜硬顶，详见下文） |
 
 ### 3. 核心嵌套对象契约
+
+#### `capabilities`（可选管线能力包络，零模型绑定）
+```json
+{
+  "max_shot_sec": 30,
+  "warn_shot_sec": 20,
+  "min_beat_sec": 2,
+  "zh_cps": 4.5,
+  "en_wpm": 140,
+  "audio_mode": "native | post | hybrid | null"
+}
+```
+- 6 个子键全部可选（封闭对象，禁止未知键）；数值键须为严格大于 `0` 的有限数或 `null`，且同时提供 `max_shot_sec` 与 `warn_shot_sec` 时须满足 `warn_shot_sec <= max_shot_sec`。
+- **与激活模板 `thresholds` 的最严交集合并**：同时存在时，`max_shot_sec`、`warn_shot_sec`、`zh_cps`、`en_wpm` 取 `Math.min`（不得放宽模板上限），`min_beat_sec` 取 `Math.max`。仅当 `capabilities` 非 `null` 时纳入 `concept` 阶段哈希，存量无该字段稿件保持既有指纹不变。
 
 #### `phase_hashes`（Merkle 链式 SHA-256 指纹）
 ```json
@@ -138,9 +153,8 @@
 | `OVERLAY_LEAK` | `overlays[].text` / `.translation` 泄露进同镜 6 个纯视觉字段（纯拉丁/数字词按词边界匹配；单字符仅在带引号或显式排字词时拦截；已声明的画内实体资产名称在不带引号与显式排字指令时豁免误报） | 将画面文字与排字指令从纯视觉字段删干净，只保留在 `overlays` |
 | `SAFE_ZONE` | 有效边距不满足 `left+right < 1` / `top+bottom < 1`（项目与模板同时配置时取四边 `Math.max` 最严交集）；或启用安全区后某条 `overlays` 缺少数值 `x, y` 或坐标落在有效安全区外 | 修正边距并补全落在 `[left, 1-right]`、`[top, 1-bottom]` 内的 `x, y` |
 | `TOTAL` | 各镜 `duration_sec` 之和与 `target_duration_sec` 偏差超过 `1e-6` | 调整镜长或 `target_duration_sec` 使总时长严格守恒 |
-| `TIMELINE` | `shots[].start_sec`/`end_sec` 未成对，或与累计时间轴不连续 | 补齐成对时间或省略让系统自动累计 |
-| `SHOT_CAP` | `duration_sec + head_handle_sec + tail_handle_sec > max_shot_sec`（默认 `15s`，仅显式模板可改） | 拆镜或缩减手柄余量 |
-| `BEATS` | `motion_spec.action_beats > Math.max(1, Math.floor(duration_sec / 2))` | 缩减动作拍数或拆分为两镜 |
+| `TIMELINE` | `shots[].start_sec`/`end_sec` 或 `dialogue[].start_sec`/`end_sec` 未成对、倒置或越出累计时间轴/所属镜头区间 | 补齐成对时间或省略让系统自动累计 |
+| `SHOT_CAP` | 显式配置了 `max_shot_sec`（来自 `capabilities.max_shot_sec` 或激活模板 `thresholds.max_shot_sec`）时，`duration_sec + head_handle_sec + tail_handle_sec > max_shot_sec`（未配置时默认 `null` 不设硬顶） | 按目标管线上限拆镜或缩减手柄余量 |
 | `VO_TIME` | `voiceover.start_sec`/`end_sec` 未成对，或越出本镜全局区间 `[cumStart, cumEnd]` | 修正旁白起止时间至本镜窗口内 |
 | `TRANSLATION` | `language === "bilingual"` 时，非空 `dialogue` / `voiceover` 缺少非空 `translation` | 补齐对应中/英文译文 |
 | `SPEECH` | 新写对白、非锁稿旁白或同镜对白+旁白合计按 `max(主轨, 译文轨)` 估时超出可用窗口（剥离白名单舞台 cue 后累加计算：`汉字数 ÷ zh_cps` + `拉丁/数字词元 × 60 / en_wpm`，默认 `4.5` / `140`） | 精简台词或拉长镜长（注：`from_script` 锁稿旁白或含锁稿旁白的合计超时不报 `SPEECH`，自动降级为 `PACE` 轻建议） |
@@ -162,16 +176,21 @@
 
 | 类别 | 规则 ID | 触发条件与防误报设计 | `acks[].target` 精确路径格式 |
 | --- | --- | --- | --- |
-| AIGC 物理高危（仅扫每镜 6 个纯视觉字段：`keyframe_spec`/`staging`/`motion_spec.action_delta`/`camera_move`/`entry_state`/`end_state`） | `NEGATIVE` | 视觉否定指令（`no/without/avoid/don't/do not/never + zoom/pan/cut/movement/camera/text/shake/blur/people/light/motion/logo`、`不要/禁止/避免/不得/无推拉/无运镜/无抖动/无文字/无人物`） | `shot:ID`（如 `shot:S01`） |
+| AIGC 物理、节拍与空间高危（视觉类按同镜同规则合并为 `shot:ID`，`paths` 保留全部精确字段路径） | `NEGATIVE` | 视觉负向运动/人物/光线指令（`no/without/avoid/don't/never + zoom/pan/cut/movement/camera/shake/blur/people/light/motion`、`不要/禁止/避免/不得 + 推拉/摇移/运镜/切镜/抖动/模糊/人物/灯光/运动/动作`）；**前置豁免防幽灵字幕与素面无标卫生锁**（`no subtitles/captions/on-screen text/watermarks`、`without logos/branding`、`无字幕/无花字/无水印/无外露标志`） | `shot:ID`（如 `shot:S01`） |
 | | `META` | 构图元描述词（`composition`/`axis`/`构图`/`画框`/`轴线` 及排除物理复合词 `door/window/picture/bed/bike/bicycle/glass/eyeglass/photo/steel/wood/metal/wire/in/off/on + frame` 后的裸 `frame`） | `shot:ID` |
 | | `DOOR` | 穿门/穿门洞动作（`穿过/穿越/走过/推开...走进...门`、`through/across ... door(way)`） | `shot:ID` |
 | | `HANDOFF` | 直接手递手（`手递手/递给/递到...手/交到...手/从...手中接过`、`hand-to-hand` 及严格动词+限定词结构 `(?:passes\|hands\|passing\|handing) (?:the\|a\|an\|her\|his\|their\|its\|it\|one\|this\|that) ... to`，不误伤 `both hands move to`） | `shot:ID` |
 | | `OFFSCREEN` | 隔门画外动作写入纯视觉（`隔门/门后动作`、`behind a/the closed door`） | `shot:ID` |
 | | `PSEUDO_ACTION` | 镜头拍不出的否定伪动作（`看都没看/非但没跪/没有看`、`never/doesn't look/kneel/move`） | `shot:ID` |
-| | `BOOSTER` | 空洞视觉加权词（`4K/8K/masterpiece/cinematic/ultra-detailed/电影级/超高清`） | `shot:ID` |
+| | `BOOSTER` | 空洞视觉加权词（`4K/8K/masterpiece/cinematic/ultra-detailed/电影级/超高清`；分辨率/HDR/帧率应置入下游系统参数而非视觉描述） | `shot:ID` |
 | | `KEYFRAME_MOTION` | 起幅出现顺序、渐变提示或多个动作词 | `shot:ID` |
 | | `ACTION_LOAD` | 动作或调度中命中至少四个大动作，或三个动作伴跨场调度。与自报拍数独立 | `shot:ID` |
-| 节奏与连贯 | `MONOTONY` | `shots.length >= 3` 且镜长总体变异系数 `CV < 0.25`；3–5 镜且最长/最短 ≥ 1.8，或**全片每镜**显式填写 `motif` 时豁免 | `shots` |
+| | `BEATS` | `motion_spec.action_beats > Math.max(1, Math.floor(duration_sec / min_beat_sec))`（默认 `min_beat_sec = 2` 秒，支持 `capabilities` / `thresholds` 覆盖） | `shot:ID` |
+| | `INTERNAL_CUT` | 单个 `Shot` 视觉字段内嵌剪辑硬切/转场指令（`镜头切到/硬切至/cut to close-up`）或分段秒表脚本（`0-4s...4-10s...`、`At 4s...At 10s...`），防切口融化与时间戳串位 | `shot:ID` |
+| | `IN_SCENE_TEXT` | 无论 `overlays` 是否为空，纯视觉字段出现后期字幕/花字/角标指令、二维码/密集参数小字，或未在入画 `asset_bible` 声明的非纯编号长引文排字（自动豁免防幽灵字幕锁、`留出空间落字幕` 负空间说明及入画资产既有短标识） | `shot:ID` |
+| | `MULTI_SUBJECT_STAGING` | 单镜 `in_frame_assets` 同时含 `>= 2` 名已声明角色，但 `staging` 为空且 `keyframe_spec` 未包含左右/前景后景等空间方位锚点 | `shot:ID` |
+| 节奏、口型与连贯 | `MULTI_SPEAKER_LIP` | 同一镜内 `>= 2` 名不同角色均为 `is_off_frame: false && mouth_visible: true` 且未声明严格不重叠的 `dialogue[].start_sec/end_sec` 时窗，或任意同镜对白显式时窗互相重叠 | `shot:ID/dialogue` |
+| | `MONOTONY` | `shots.length >= 3` 且镜长总体变异系数 `CV < 0.25`；3–5 镜且最长/最短 ≥ 1.8，或**全片每镜**显式填写 `motif` 时豁免 | `shots` |
 | | `TRANSITION` | 连续 `>= 3` 镜出现相同 `continuation_mode`（每段连串仅报 1 次）；连串内全镜均带 `motif` 时豁免 | `shot:ID/motion_spec.continuation_mode`（第三镜） |
 | | `DRY_DIALOGUE` | 无 `action_beats` 支撑下连续超过 6 行纯对白 | `shot:ID/dialogue` |
 | | `ABSTRACT_RUN` | 连续 3 镜命中抽象词库且不含入画资产名称、可观察物理线索或带单位的量值，孤立数字无效 | `shot:ID`（第三镜） |
@@ -185,6 +204,9 @@
 - `PACE` 也用于锁稿旁白与对白合计超镜长，新增对白独自超长仍报 `SPEECH`。`from_script` 未带真实起止时间戳的锁定旁白语速测算超出镜长窗口时输出（SRT 等真实时码优先覆盖估时，不发伪警告），提醒可拉长镜长或由作者自主减字，绝不硬阻断或私改原词。
 - `MONOTONY`（锁定时长降级）：`from_script` 全部源行带参考时长或时码导致 `CV < 0.25` 时，自动从 L2 降级为非阻塞提示。
 - `TRANSLATION_SYNC`：`bilingual` 项目中 `hook_variants` 或含可译正文的 `overlays` 漏填 `translation` 时输出提示。
+- `LONG_SHOT`：仅当项目 `capabilities.warn_shot_sec` 或激活模板 `thresholds.warn_shot_sec` 显式配置了预警秒数且单镜含余量超限时，提醒中后段漂移与重抽成本风险。
+- `AV_LOAD`：`audio_mode !== "post"` 时，单镜同时叠加画内可见口型对白、多拍肢体动作与非固定运镜（在 `audio_mode: "native"` 下 `action_beats >= 3`，或中性模式下 `action_beats >= 4` / 口型占比 `> 85%` 且 `action_beats >= 3`）时，提醒并发指令优先级丢弃与口型相位漂移。
+- `NATIVE_AUDIO_MIX`：显式设 `capabilities.audio_mode === "native"` 且有声说话镜带非静默 `music_cue` 时，提醒原生混音难与人声分轨且切镜处易产生配乐硬断。
 - 模板自定义 `advisories`：激活模板返回的非阻塞提示（如 `_example` 的 `EX_BUDGET` 镜数与 80% 口播规划预算提醒）。
 
 ---
@@ -200,7 +222,7 @@
 
 | 子命令 | 完整语法 | 行为要点 |
 | --- | --- | --- |
-| `init` | `init [--from <file> 或 --duration <seconds>] [--title <title>] [--mode <mode>] [--language <language>] [--aspect <w:h>] --out <spec.json> [--json]` | 从空白、原稿（可配 ingest 选列与格式）或 locked.json 起稿。默认 hybrid、zh（有译文则 bilingual）、16:9。空白起稿范围为大于 0 且不超过 50000 秒，默认 30 秒，约每 5 秒一镜。原稿取真实窗口、参考时长或双轨估时向上取整至少 3 秒，保留静默间隙。超长镜需人工拆，重叠窗口需先处理。TODO 阻止草稿误交付 |
+| `init` | `init [--from <file> 或 --duration <seconds> [--shot-sec <seconds>]] [--title <title>] [--mode <mode>] [--language <language>] [--aspect <w:h>] --out <spec.json> [--json]` | 从空白、原稿（可配 ingest 选列与格式）或 locked.json 起稿。默认 hybrid、zh（有译文则 bilingual）、16:9。空白起稿范围为大于 0 且不超过 50000 秒，默认 30 秒，按 `--shot-sec`（默认 5 秒）切分初始镜头。原稿取真实窗口、参考时长或双轨估时向上取整至少 3 秒，保留静默间隙。重叠窗口需先处理。TODO 阻止草稿误交付 |
 | `critic pack` | `critic pack spec.json --brief brief.txt --out packet.json [--json]` | 仅放行稿可打包。按白名单取终稿字段，附用户原话与对应标尺，剔除决策、确认、模板私参、qa_watch、文件名与校验信息。与 init 均拒绝覆盖已有文件 |
 | `critic check` | `critic check packet.json critic-report.md [--json]` | 对照[回执契约](critic-rubric.md)核包号、四段顺序、镜号与字段、替换方案和复核办法，拒常见评分与占位符。不合格返 1，损坏的包返 2。语义、预算可行性及独立性由导演核实 |
 | `validate` | `validate <spec.json> [--json]` | 串联 Schema、隐形字符、占位符、引用/DAG、时长/语速、锁稿、L2、模板与 `ack` 裁决 |
@@ -228,7 +250,10 @@
     "target_duration_sec": 30,
     "total_duration_sec": 30,
     "shot_count": 6,
-    "max_shot_sec": 15,
+    "max_shot_sec": null,
+    "warn_shot_sec": null,
+    "min_beat_sec": 2,
+    "audio_mode": null,
     "zh_cps": 4.5,
     "en_wpm": 140,
     "total_vo_sec": 18.2,

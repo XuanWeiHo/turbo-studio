@@ -118,14 +118,16 @@ export const paramsSchema = {
 | `pitfalls` | `string[]` | 模板专属避坑清单（仅写操作性红线，不写空口号） |
 | `data` | 纯 JSON 对象 | 供 `validate(spec, compiled)` 与 `renderSection(spec, compiled)` 复用的规范化编译数据 |
 
-**`thresholds` 白名单（仅允许以下 4 个键，出现其他键即拒载）**：
+**`thresholds` 白名单（仅允许以下 6 个键，出现其他键即拒载）**：
 
 | 键名 | 约束 | 说明 |
 | --- | --- | --- |
-| `zh_cps` | 正有限数（`> 0`） | 覆盖中文默认语速上限（核心默认 `4.5` 字/秒） |
-| `en_wpm` | 正有限数（`> 0`） | 覆盖英文默认语速上限（核心默认 `140` 词/分） |
-| `max_shot_sec` | 正有限数（`> 0`） | 覆盖单镜生成上限（含前后余量，核心默认 `15` 秒） |
-| `safe_zones` | `{ top, right, bottom, left }` | 4 个边均为 `[0, 1)` 有限数，且 `left + right < 1`、`top + bottom < 1` |
+| `zh_cps` | 正有限数（`> 0`） | 覆盖中文默认语速上限（核心生理默认 `4.5` 字/秒；与项目 `capabilities.zh_cps` 并存时取 `Math.min` 最严上限） |
+| `en_wpm` | 正有限数（`> 0`） | 覆盖英文默认语速上限（核心生理默认 `140` 词/分；与项目 `capabilities.en_wpm` 并存时取 `Math.min` 最严上限） |
+| `max_shot_sec` | 正有限数（`> 0`） | 设定单镜生成上限（含前后余量；中性核默认 `null` 不设硬顶，与项目 `capabilities.max_shot_sec` 并存时取 `Math.min` 最严上限） |
+| `warn_shot_sec` | 正有限数（`> 0`，且 `<= max_shot_sec`） | 可选单镜重抽与漂移软预警线（触发非阻塞 `LONG_SHOT`，与项目配置并存时取 `Math.min`） |
+| `min_beat_sec` | 正有限数（`> 0`） | 覆盖单动作节拍建议时长基准（核心默认 `2` 秒，与项目 `capabilities.min_beat_sec` 并存时取 `Math.max`） |
+| `safe_zones` | `{ top, right, bottom, left }` | 4 个边均为 `[0, 1)` 有限数，且 `left + right < 1`、`top + bottom < 1`（与项目 `safe_zones` 并存时四边取 `Math.max`） |
 
 ### 3.5 `export function validate(spec, compiled)`（必填）
 接收克隆后的 `spec` 与 `compile()` 返回的 `compiled`，必须精确返回包含以下 3 个数组键的封闭对象：
@@ -183,10 +185,9 @@ export const paramsSchema = {
   max_shot_sec: {
     type: 'number',
     required: false,
-    default: 8,
+    default: 10,
     min: 2,
-    max: 15,
-    description: '单镜时长上限（秒）。',
+    description: '模板自定义单镜时长上限（秒，按媒介节奏或目标管线按需设定）。',
   },
 };
 

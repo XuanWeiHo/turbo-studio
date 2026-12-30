@@ -13,7 +13,7 @@ const META_KEYS = new Set(["id", "name", "version", "description"]);
 const PARAM_DEF_KEYS = new Set(["type", "required", "default", "enum", "min", "max", "description"]);
 const PARAM_TYPES = new Set(["string", "number", "integer", "boolean"]);
 const COMPILED_KEYS = new Set(["budget", "constraints", "thresholds", "required_fields", "prompts", "pitfalls", "data"]);
-const THRESHOLD_KEYS = new Set(["zh_cps", "en_wpm", "max_shot_sec", "safe_zones"]);
+const THRESHOLD_KEYS = new Set(["zh_cps", "en_wpm", "max_shot_sec", "warn_shot_sec", "min_beat_sec", "safe_zones"]);
 const SAFE_ZONES_KEYS = new Set(["top", "right", "bottom", "left"]);
 const VALIDATE_KEYS = new Set(["hardErrors", "reviewRequired", "advisories"]);
 const FINDING_KEYS = new Set(["rule_id", "target", "message"]);
@@ -357,13 +357,20 @@ export function compileTemplate(loaded, rawParams = {}) {
       throw new TemplateError("TEMPLATE_CONTRACT", "compiled.thresholds must be a plain object");
     }
     assertClosedKeys(compiled.thresholds, THRESHOLD_KEYS, "compiled.thresholds");
-    for (const numKey of ["zh_cps", "en_wpm", "max_shot_sec"]) {
+    for (const numKey of ["zh_cps", "en_wpm", "max_shot_sec", "warn_shot_sec", "min_beat_sec"]) {
       if (numKey in compiled.thresholds) {
         const v = compiled.thresholds[numKey];
         if (typeof v !== "number" || !Number.isFinite(v) || v <= 0) {
           throw new TemplateError("TEMPLATE_CONTRACT", `compiled.thresholds.${numKey} must be a positive finite number`);
         }
       }
+    }
+    if (
+      typeof compiled.thresholds.max_shot_sec === "number" &&
+      typeof compiled.thresholds.warn_shot_sec === "number" &&
+      compiled.thresholds.warn_shot_sec > compiled.thresholds.max_shot_sec
+    ) {
+      throw new TemplateError("TEMPLATE_CONTRACT", "compiled.thresholds.warn_shot_sec cannot exceed max_shot_sec");
     }
     if ("safe_zones" in compiled.thresholds && compiled.thresholds.safe_zones !== null) {
       validateSafeZonesThreshold(compiled.thresholds.safe_zones);

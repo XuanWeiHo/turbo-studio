@@ -3,7 +3,7 @@ import { canonicalStringify, estimateBilingualSpeechSec, lockStatus, normalizeLo
 import { SCHEMA_VERSION, validateSchema } from "./schema.mjs";
 
 // Drafts satisfy the closed schema, but remain explicitly blocked by PLACEHOLDER.
-export function createDraft({ locked, title, duration, mode, language, aspect } = {}) {
+export function createDraft({ locked, title, duration, shotSec, mode, language, aspect } = {}) {
   const shots = [];
   const rows = locked?.rows;
   if (locked && (!Array.isArray(rows) || !rows.length || lockStatus(locked) === "mismatch")) {
@@ -28,10 +28,12 @@ export function createDraft({ locked, title, duration, mode, language, aspect } 
   if (!locked) {
     const total = duration ?? 30;
     if (!Number.isFinite(total) || total <= 0 || total > 50000) throw new Error("Invalid draft duration (0, 50000] seconds");
-    const count = Math.ceil(total / 5);
+    const unit = shotSec ?? 5;
+    if (!Number.isFinite(unit) || unit <= 0 || unit > total) throw new Error("Invalid --shot-sec: must be in (0, duration]");
+    const count = Math.ceil(total / unit);
     for (let i = 0; i < count; i++) add(total / count);
   } else {
-    if (duration !== undefined) throw new Error("Use --duration only for blank drafts. Script drafts derive their timeline from source rows.");
+    if (duration !== undefined || shotSec !== undefined) throw new Error("Use --duration and --shot-sec only for blank drafts. Script drafts derive their timeline from source rows.");
     for (const row of rows) {
       if (row?.start_sec !== undefined) {
         if (row.start_sec < cursor - 1e-6) throw new Error("Overlapping timeline at row " + row.row_id + ". Resolve row timing before automatic mapping.");
@@ -85,11 +87,12 @@ function digest({ brief, spec, rubric }) {
 export function criticPacket(spec, brief) {
   if (!brief.trim()) throw new Error("Original brief is required");
   const { title, mode, language, entry_mode, tone_anchor, target_duration_sec, aspect_ratio,
-    rejected_stock_solution, hero_moment, visual_spine, asset_bible, shots, hook_variants, safe_zones } = spec;
+    rejected_stock_solution, hero_moment, visual_spine, asset_bible, shots, hook_variants, safe_zones, capabilities } = spec;
   const material = {
     brief, rubric: rubricFor(mode, entry_mode),
     spec: { title, mode, language, entry_mode, tone_anchor, target_duration_sec, aspect_ratio,
       rejected_stock_solution, hero_moment, visual_spine, asset_bible, hook_variants, safe_zones,
+      ...(capabilities !== null && capabilities !== undefined ? { capabilities } : {}),
       shots: shots.map(({ qa_watch, ...shot }) => shot),
       ...(spec.locked_source ? { locked_source: { rows: spec.locked_source.rows } } : {}) },
   };

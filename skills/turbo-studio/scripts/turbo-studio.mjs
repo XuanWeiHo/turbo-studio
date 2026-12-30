@@ -21,7 +21,7 @@ class CliError extends Error {
 const HELP_TEXT = `turbo-studio CLI — Zero-dependency AIGC video script & production spec engine
 
 Usage:
-  turbo-studio init [--from <raw-or-locked-file> | --duration <seconds>] [--title <title>] [--language zh|en|bilingual] [--mode dramatic|commercial_info|hybrid] [--aspect <w:h>] [ingest column flags] --out <spec.json> [--json]
+  turbo-studio init [--from <raw-or-locked-file> | --duration <seconds> [--shot-sec <seconds>]] [--title <title>] [--language zh|en|bilingual] [--mode dramatic|commercial_info|hybrid] [--aspect <w:h>] [ingest column flags] --out <spec.json> [--json]
   turbo-studio critic pack <spec.json> --brief <brief.txt> --out <packet.json> [--json]
   turbo-studio critic check <packet.json> <critic-report.md> [--json]
   turbo-studio validate <spec.json> [--json]
@@ -473,7 +473,7 @@ function readText(file) {
 function handleInit(rest) {
   const string = { type: "string" };
   const { positionals, flags } = parseFlags(rest, {
-    ...sourceFlags, from: string, duration: string, title: string, language: string,
+    ...sourceFlags, from: string, duration: string, "shot-sec": string, title: string, language: string,
     mode: string, aspect: string, out: string, json: { type: "boolean" }, help: { type: "boolean" },
   });
   if (flags.help) { process.stdout.write(HELP_TEXT); return 0; }
@@ -492,7 +492,12 @@ function handleInit(rest) {
   }
   let spec;
   try {
-    spec = createDraft({ ...flags, duration: flags.duration === undefined ? undefined : Number(flags.duration), locked });
+    spec = createDraft({
+      ...flags,
+      duration: flags.duration === undefined ? undefined : Number(flags.duration),
+      shotSec: flags["shot-sec"] === undefined ? undefined : Number(flags["shot-sec"]),
+      locked,
+    });
   } catch (e) { throw new CliError("INVALID_DRAFT", e.message); }
   writeNewJson(flags.out, spec, flags.from ? [flags.from] : []);
   if (flags.json) emitJson({ command: "init", ok: true, exitCode: 0, draft: true, outPath: path.resolve(flags.out),

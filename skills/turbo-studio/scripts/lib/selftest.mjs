@@ -664,6 +664,13 @@ export async function runSelftest() {
       delete s4.visual_spine;
       const r4 = await validateSpec(s4);
       assert(hasRule(r4.hardErrors, "SCHEMA", "visual_spine"), "from_script missing visual_spine must trigger SCHEMA");
+
+      const s5 = makeBaseScratchSpec();
+      s5.capabilities = { max_shot_sec: 20, warn_shot_sec: 25, audio_mode: "invalid_mode", rogue_cap: true };
+      const r5 = await validateSpec(s5);
+      assert(hasRule(r5.hardErrors, "SCHEMA", "capabilities.rogue_cap"), "unknown capabilities key must trigger SCHEMA");
+      assert(hasRule(r5.hardErrors, "SCHEMA", "capabilities.warn_shot_sec"), "warn_shot_sec > max_shot_sec must trigger SCHEMA");
+      assert(hasRule(r5.hardErrors, "SCHEMA", "capabilities.audio_mode"), "invalid audio_mode must trigger SCHEMA");
     });
 
     await testCase("L1:INVISIBLE:value_template_data_and_unicode_tag_key", async () => {
@@ -782,15 +789,37 @@ export async function runSelftest() {
       assert(hasRule((await validateSpec(s2)).hardErrors, "TIMELINE"), "non-contiguous start/end must trigger TIMELINE");
     });
 
-    await testCase("L1:SHOT_CAP_and_BEATS", async () => {
+    await testCase("L1:SHOT_CAP_decoupled_and_L2:BEATS_parameterized", async () => {
+      // Unpinned neutral mode must NOT hard-block >15s shots
       const s1 = makeBaseScratchSpec();
       s1.shots[1].head_handle_sec = 4;
-      s1.shots[1].tail_handle_sec = 3; // 9 + 4 + 3 = 16 > 15
-      assert(hasRule((await validateSpec(s1)).hardErrors, "SHOT_CAP"), "duration+handles > max_shot_sec must trigger SHOT_CAP");
+      s1.shots[1].tail_handle_sec = 3; // 9 + 4 + 3 = 16s
+      assert(!hasRule((await validateSpec(s1)).hardErrors, "SHOT_CAP"), "unpinned neutral spec must not enforce legacy 15s hard cap");
 
+      // Explicit capabilities.max_shot_sec enforces L1 SHOT_CAP deterministically
+      s1.capabilities = { max_shot_sec: 15 };
+      assert(hasRule((await validateSpec(s1)).hardErrors, "SHOT_CAP"), "duration+handles > configured max_shot_sec must trigger SHOT_CAP");
+
+      // Higher configured max_shot_sec passes while warn_shot_sec emits LONG_SHOT advisory
+      s1.capabilities = { max_shot_sec: 30, warn_shot_sec: 14 };
+      const rWarn = await validateSpec(s1);
+      assert(!hasRule(rWarn.hardErrors, "SHOT_CAP") && hasRule(rWarn.advisories, "LONG_SHOT"),
+        "warn_shot_sec must emit non-blocking LONG_SHOT advisory");
+
+      // BEATS is L2 Review-and-Ack and respects both director ack and min_beat_sec
       const s2 = makeBaseScratchSpec();
       s2.shots[0].motion_spec.action_beats = 3; // floor(4/2) = 2
-      assert(hasRule((await validateSpec(s2)).hardErrors, "BEATS"), "action_beats > floor(duration/2) must trigger BEATS");
+      const rBeats = await validateSpec(s2);
+      assert(!rBeats.ok && hasRule(rBeats.reviewRequired, "BEATS", "shots[0].motion_spec.action_beats"),
+        "action_beats > floor(duration/min_beat_sec) must trigger L2 BEATS");
+
+      const s2Ack = structuredClone(s2);
+      s2Ack.acks = [{ rule_id: "BEATS", target: "shot:S01", reason: "高速动作连击卡点设计" }];
+      assert((await validateSpec(s2Ack)).ok, "explicit ack on shot:S01 must resolve L2 BEATS");
+
+      const s2Fast = structuredClone(s2);
+      s2Fast.capabilities = { min_beat_sec: 1.2 }; // floor(4/1.2) = 3
+      assert((await validateSpec(s2Fast)).ok, "capabilities.min_beat_sec=1.2 must permit 3 beats in 4s");
     });
 
     await testCase("L1:VO_TIME_TRANSLATION_SPEECH_and_PACE_downgrade", async () => {
@@ -991,7 +1020,7 @@ export async function runSelftest() {
     });
 
     // === C. ALL L2 Review-and-Ack Rules + Anti-FP ===
-    await testCase("L2:NEGATIVE", async () => {
+    await testCase("L2:NEGATIVE_and_ghost_subtitle_hygiene_exemption", async () => {
       const s1 = makeBaseScratchSpec();
       s1.shots[0].motion_spec.camera_move = "固定机位，不要推拉";
       assert(hasRule((await validateSpec(s1)).reviewRequired, "NEGATIVE", "shots[0].motion_spec.camera_move"), "ZH negative visual must trigger NEGATIVE");
@@ -999,6 +1028,92 @@ export async function runSelftest() {
       const s2 = makeBaseScratchSpec();
       s2.shots[0].motion_spec.camera_move = "Static camera with no zoom";
       assert(hasRule((await validateSpec(s2)).reviewRequired, "NEGATIVE"), "EN negative visual must trigger NEGATIVE");
+
+      // Anti-ghost-subtitle & unbranded prop hygiene locks must NOT trigger NEGATIVE
+      const sClean = makeBaseScratchSpec();
+      sClean.shots[0].keyframe_spec += " 画面无字幕、无水印、无花字，哑光黑外壳无外露标志。";
+      sClean.shots[1].keyframe_spec += " Clean frame with no subtitles, no on-screen text, no watermarks, matte tray without logos.";
+      const rClean = await validateSpec(sClean);
+      assert(!hasRule(rClean.reviewRequired, "NEGATIVE") && !hasRule(rClean.reviewRequired, "IN_SCENE_TEXT"),
+        `anti-ghost-subtitle and unbranded locks must not trigger NEGATIVE/IN_SCENE_TEXT: ${JSON.stringify(rClean.reviewRequired)}`);
+    });
+
+    await testCase("L2:INTERNAL_CUT_IN_SCENE_TEXT_MULTI_SPEAKER_LIP_and_STAGING", async () => {
+      // 1. INTERNAL_CUT catches embedded cut directives & multi-segment timelines, exempts optical "切过/斜切"
+      const sOptical = makeBaseScratchSpec();
+      sOptical.shots[0].keyframe_spec = "冷蓝晨光斜切进玻璃前台，侧面切过暖白台灯光斑。";
+      assert(!hasRule((await validateSpec(sOptical)).reviewRequired, "INTERNAL_CUT"), "optical geometry slice verbs must NOT trigger INTERNAL_CUT");
+
+      const sCutZh = makeBaseScratchSpec();
+      sCutZh.shots[0].motion_spec.action_delta = "林舟放下钥匙，随后镜头切到门外雨夜全景。";
+      assert(hasRule((await validateSpec(sCutZh)).reviewRequired, "INTERNAL_CUT"), "ZH embedded editorial cut must trigger INTERNAL_CUT");
+
+      const sCutEn = makeBaseScratchSpec();
+      sCutEn.shots[0].motion_spec.action_delta = "0-2s tenant drops key; 2-4s hard cut to close-up on clerk.";
+      assert(hasRule((await validateSpec(sCutEn)).reviewRequired, "INTERNAL_CUT"), "EN embedded cut / multi-segment timeline must trigger INTERNAL_CUT");
+
+      // 2. IN_SCENE_TEXT catches post-graphics, QR codes & unanchored quoted slogans even when overlays: []
+      const sText1 = makeBaseScratchSpec();
+      sText1.shots[1].overlays = [];
+      sText1.shots[1].keyframe_spec += " 画面底部打上金色大字字幕。";
+      assert(hasRule((await validateSpec(sText1)).reviewRequired, "IN_SCENE_TEXT"), "post-graphic directive in visual field must trigger IN_SCENE_TEXT");
+
+      const sText2 = makeBaseScratchSpec();
+      sText2.shots[1].overlays = [];
+      sText2.shots[1].keyframe_spec += " 柜台立牌写着“欢迎光临全城品质公寓”并印有二维码。";
+      assert(hasRule((await validateSpec(sText2)).reviewRequired, "IN_SCENE_TEXT"), "unanchored quoted slogan / QR code must trigger IN_SCENE_TEXT");
+
+      const sTextSafe = makeBaseScratchSpec();
+      sTextSafe.shots[1].overlays = [];
+      sTextSafe.shots[1].keyframe_spec += " 红牌刻着“402”，画面下方留出清晰负空间落字幕。";
+      assert(!hasRule((await validateSpec(sTextSafe)).reviewRequired, "IN_SCENE_TEXT"),
+        "short numeric asset code & negative-space reservation must NOT trigger IN_SCENE_TEXT");
+
+      // 3. MULTI_SPEAKER_LIP catches >=2 visible-mouth speakers without disjoint turn windows or with overlapping windows
+      const sLip = makeBaseScratchSpec();
+      sLip.shots[0].in_frame_assets.push("char_clerk");
+      sLip.shots[0].staging = "柜台外侧画左站着林舟，内侧画右坐着前台。";
+      sLip.shots[0].dialogue.push({
+        speaker: "char_clerk",
+        text: "收到。",
+        is_off_frame: false,
+        mouth_visible: true,
+        delivery_cues: "简短",
+      });
+      assert(hasRule((await validateSpec(sLip)).reviewRequired, "MULTI_SPEAKER_LIP", "shot:S01/dialogue"),
+        "two visible-mouth speakers without turn windows must trigger MULTI_SPEAKER_LIP");
+
+      // Disjoint timestamps resolve MULTI_SPEAKER_LIP
+      sLip.shots[0].dialogue[0].start_sec = 0.2;
+      sLip.shots[0].dialogue[0].end_sec = 2.2;
+      sLip.shots[0].dialogue[1].start_sec = 2.4;
+      sLip.shots[0].dialogue[1].end_sec = 3.6;
+      assert(!hasRule((await validateSpec(sLip)).reviewRequired, "MULTI_SPEAKER_LIP"),
+        "disjoint turn windows must resolve MULTI_SPEAKER_LIP");
+
+      // Overlapping timestamps re-trigger MULTI_SPEAKER_LIP
+      sLip.shots[0].dialogue[1].start_sec = 1.8;
+      assert(hasRule((await validateSpec(sLip)).reviewRequired, "MULTI_SPEAKER_LIP"),
+        "overlapping dialogue windows must trigger MULTI_SPEAKER_LIP");
+
+      // 4. MULTI_SUBJECT_STAGING catches >=2 in-frame characters missing spatial blocking
+      const sStage = makeBaseScratchSpec();
+      sStage.shots[0].in_frame_assets = ["char_tenant", "char_clerk", "loc_desk"];
+      sStage.shots[0].staging = null;
+      sStage.shots[0].keyframe_spec = "中景，林舟与前台在公寓大厅办理退租手续。";
+      assert(hasRule((await validateSpec(sStage)).reviewRequired, "MULTI_SUBJECT_STAGING"),
+        "multi-character shot without staging or spatial placement must trigger MULTI_SUBJECT_STAGING");
+      sStage.shots[0].staging = "林舟立于画左玻璃台外，前台坐于画右台内。";
+      assert(!hasRule((await validateSpec(sStage)).reviewRequired, "MULTI_SUBJECT_STAGING"),
+        "explicit staging must resolve MULTI_SUBJECT_STAGING");
+
+      // 5. AV_LOAD & NATIVE_AUDIO_MIX advisories under audio_mode: "native"
+      const sNative = makeBaseScratchSpec();
+      sNative.capabilities = { audio_mode: "native" };
+      sNative.shots[1].motion_spec.action_beats = 3;
+      const rNative = await validateSpec(sNative);
+      assert(hasRule(rNative.advisories, "AV_LOAD", "shots[1]") && hasRule(rNative.advisories, "NATIVE_AUDIO_MIX", "shots[1].music_cue"),
+        "audio_mode:native must emit AV_LOAD and NATIVE_AUDIO_MIX advisories when concurrent load / BGM is present");
     });
 
     await testCase("L2:META_and_physical_frame_compound_anti_fp", async () => {
@@ -1156,7 +1271,7 @@ export async function runSelftest() {
       sh.motion_spec.action_beats = 2;
       s.hook_variants = [{ id: "H", label: "短", opening_visual: "近景", opening_line: "这是肯定念不完的备选句子", target_hook_sec: 1 }];
       const dirty = await validateSpec(s);
-      assert(hasRule(dirty.hardErrors, "BEATS") && hasRule(dirty.advisories, "HOOK_PACE") &&
+      assert(hasRule(dirty.reviewRequired, "BEATS") && hasRule(dirty.advisories, "HOOK_PACE") &&
         hasRule(dirty.reviewRequired, "KEYFRAME_MOTION") && hasRule(dirty.reviewRequired, "ACTION_LOAD"), "motion and hook");
       s.acks = [{ rule_id: "META", target: "shot:S01", reason: "保留摄影教学里的术语" }];
       s.shots.reverse();
@@ -1181,7 +1296,9 @@ export async function runSelftest() {
 
     await testCase("Workflow: draft, packet isolation and receipt", async () => {
       const locked = ingestContent("口播定稿,英文口播,画面参考\n出发,Go,渡口", { format: "csv" }).locked_source;
-      for (const draft of [createDraft(), createDraft({ locked })]) {
+      const customDraft = createDraft({ duration: 30, shotSec: 15 });
+      assert(customDraft.shots.length === 2 && customDraft.shots[0].duration_sec === 15, "custom --shot-sec draft");
+      for (const draft of [createDraft(), customDraft, createDraft({ locked })]) {
         const r = await validateSpec(draft);
         assert(hasRule(r.hardErrors, "PLACEHOLDER") && !hasRule(r.hardErrors, "SCHEMA") &&
           !hasRule(r.hardErrors, "VERBATIM"), "draft must be a blocked schema-shaped starting point");
@@ -1421,11 +1538,11 @@ export function validate() { return { hardErrors: [], reviewRequired: [], adviso
       s3.safe_zones = { top: 0.05, right: 0.18, bottom: 0.22, left: 0.06 };
       assert(hasRule((await validateSpec(s3)).hardErrors, "EX_SAFE_ZONES"), "relaxed safe_zones must trigger EX_SAFE_ZONES");
 
-      // Prove template thresholds override core defaults (max_shot_sec=10 < 15, zh_cps=4 < 4.5)
+      // Prove template thresholds override core defaults (max_shot_sec=10 overrides unpinned null, zh_cps=4 < 4.5)
       const sCap = makeBaseExampleSpec();
-      sCap.shots[1].duration_sec = 11; // <= core 15s, > template 10s
+      sCap.shots[1].duration_sec = 11; // > template 10s
       sCap.shots[4].duration_sec = 5;
-      assert(hasRule((await validateSpec(sCap)).hardErrors, "SHOT_CAP"), "template max_shot_sec=10 must override core 15s");
+      assert(hasRule((await validateSpec(sCap)).hardErrors, "SHOT_CAP"), "template max_shot_sec=10 must enforce SHOT_CAP");
 
       const sRate = makeBaseExampleSpec();
       sRate.shots[0].dialogue[0].text = "一二三四五六七八九十一二三四五六七"; // 17 Han chars: 17/4.5=3.78s (core pass) vs 17/4=4.25s (template fail)

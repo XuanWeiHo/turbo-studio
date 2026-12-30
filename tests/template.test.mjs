@@ -135,8 +135,16 @@ export function renderSection() { throw new Error('BOOM_RENDER_CALLED'); }
     assert.equal(report.ok, true);
     assert.equal(report.template, null);
     assert.equal(templateSection, null);
-    assert.equal(report.metrics.max_shot_sec, 15);
+    assert.equal(report.metrics.max_shot_sec, null);
     assert.equal(report.metrics.zh_cps, 4.5);
+
+    // When both project capabilities and active_template thresholds exist, strictest bound wins
+    const tplSpec = loadExampleSpec();
+    tplSpec.capabilities = { max_shot_sec: 30, min_beat_sec: 2.5, zh_cps: 5 };
+    const mergedRep = await validateSpec(tplSpec);
+    assert.equal(mergedRep.metrics.max_shot_sec, 10); // Math.min(30, 10)
+    assert.equal(mergedRep.metrics.min_beat_sec, 2.5);
+    assert.equal(mergedRep.metrics.zh_cps, 4); // Math.min(5, 4)
   });
 });
 

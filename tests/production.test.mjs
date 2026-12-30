@@ -139,7 +139,7 @@ test("freeze first image, detect under-declared relocation, permit a single fast
   assert.ok(!has(report.hardErrors, "BEATS") && !has(report.advisories, "HOOK_PACE"));
   for (const rule of ["META", "DOOR", "KEYFRAME_MOTION", "ACTION_LOAD"]) assert.ok(!has(report.reviewRequired, rule));
   sh.motion_spec.action_beats = 2;
-  assert.ok(has((await validateSpec(s)).hardErrors, "BEATS"));
+  assert.ok(has((await validateSpec(s)).reviewRequired, "BEATS"));
   sh.motion_spec.action_beats = 1;
   sh.keyframe_spec = "他打开锁扣，然后抽出扳手。";
   sh.motion_spec.action_delta = "手指划过钢丝，抽出黄铜扳手拧进四分之一圈，随后双手按压铝圈，再拨动校圆台上的铝圈。";
@@ -206,6 +206,9 @@ test("init creates schema-shaped blocked drafts from scratch, raw text, saved lo
   b.locked_source.rows[0].text = "篡改";
   write("tamper.json", b.locked_source);
   call(2, "init", "--from", "tamper.json", "--out", "bad.json");
+  call(0, "init", "--title", "长镜", "--duration", "30", "--shot-sec", "15", "--out", "long.json");
+  assert.equal(read("long.json").shots.length, 2);
+  call(2, "init", "--from", "source.csv", "--vo-col", "原话", "--shot-sec", "5", "--out", "bad-shotsec.json");
   const srt = fileURLToPath(new URL("./fixtures/raw/lighthouse-lens-timed.srt", import.meta.url));
   call(0, "init", "--from", srt, "--out", "timed.json");
   const timed = read("timed.json");
@@ -292,4 +295,54 @@ test("published critic examples parse under the live contract and each lens stay
       assert.ok(r.ok, JSON.stringify(r.errors));
     }
   }
+});
+
+test("model-agnostic capabilities envelope, unpinned neutral shot duration, and Q4-2026 structural hazards", async () => {
+  const s = fixture("01-zh-commercial");
+  // 1. Neutral unpinned mode allows >15s single-pass takes without hardcoded SHOT_CAP
+  s.shots[3].duration_sec = 23;
+  s.shots[3].end_sec = 40;
+  s.target_duration_sec = 40;
+  let r = await validateSpec(s);
+  assert.equal(r.ok, true, JSON.stringify(r.hardErrors.concat(r.reviewRequired)));
+  assert.equal(r.metrics.max_shot_sec, null);
+
+  // 2. Explicit capabilities.max_shot_sec and warn_shot_sec work without vendor coupling
+  s.capabilities = { max_shot_sec: 30, warn_shot_sec: 20, audio_mode: "native" };
+  r = await validateSpec(s);
+  assert.equal(r.ok, true);
+  assert.ok(has(r.advisories, "LONG_SHOT"));
+  assert.ok(has(r.advisories, "NATIVE_AUDIO_MIX"));
+
+  s.capabilities = { max_shot_sec: 18 };
+  assert.ok(has((await validateSpec(s)).hardErrors, "SHOT_CAP"));
+  s.capabilities = null;
+
+  // 3. Anti-ghost-subtitle & unbranded-prop locks pass NEGATIVE & IN_SCENE_TEXT
+  s.shots[0].keyframe_spec += " 画面无字幕、无水印，哑光机身无外露标志，no subtitles, no on-screen text, without logos.";
+  assert.equal((await validateSpec(s)).ok, true);
+
+  // 4. INTERNAL_CUT, IN_SCENE_TEXT (with empty overlays), MULTI_SPEAKER_LIP, MULTI_SUBJECT_STAGING
+  const sCut = fixture("01-zh-commercial");
+  sCut.shots[0].motion_spec.action_delta += " 随后镜头切到客厅全景。";
+  assert.ok(has((await validateSpec(sCut)).reviewRequired, "INTERNAL_CUT"));
+
+  const sTxt = fixture("01-zh-commercial");
+  sTxt.shots[0].overlays = [];
+  sTxt.shots[0].keyframe_spec += " 台面立牌写着“静享都市清晨每一刻”并印有二维码。";
+  assert.ok(has((await validateSpec(sTxt)).reviewRequired, "IN_SCENE_TEXT"));
+
+  const sMulti = fixture("02-en-dramatic");
+  sMulti.shots[1].staging = null;
+  sMulti.shots[1].keyframe_spec = "Medium two-shot of Arthur and Maya conversing in the coastal rain.";
+  sMulti.shots[1].dialogue.push({
+    speaker: "CHAR_MAYA",
+    text: "Wait a second.",
+    is_off_frame: false,
+    mouth_visible: true,
+    delivery_cues: "quiet",
+  });
+  const rMulti = await validateSpec(sMulti);
+  assert.ok(has(rMulti.reviewRequired, "MULTI_SUBJECT_STAGING"));
+  assert.ok(has(rMulti.reviewRequired, "MULTI_SPEAKER_LIP"));
 });
