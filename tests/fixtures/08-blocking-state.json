@@ -1,0 +1,170 @@
+{
+  "schema_version": "1.0",
+  "title": "雨盾 S9 智能折叠伞｜阻断态自检样例",
+  "entry_mode": "from_scratch",
+  "mode": "commercial_info",
+  "language": "zh",
+  "tone_anchor": "TODO 补充节奏定调与暴雨街景声音层次",
+  "target_duration_sec": 20,
+  "aspect_ratio": "16:9",
+  "edit_permission": "faithful",
+  "rejected_stock_solution": "拒绝晴天棚拍举伞旋转的空泛广告套路。",
+  "hero_moment": "暴雨夜地铁口横风袭来，雨盾 S9 伞骨微弯卸力却不翻折，伞面水珠瞬间滚落。",
+  "active_template": null,
+  "template_data": null,
+  "safe_zones": {
+    "top": 0.08,
+    "right": 0.06,
+    "bottom": 0.14,
+    "left": 0.06
+  },
+  "phase_hashes": {
+    "concept": null,
+    "assets": null,
+    "shots": null,
+    "retired_ids": []
+  },
+  "decision_log": [
+    {
+      "timestamp": "2026-12-29T10:30:00Z",
+      "phase": "general",
+      "decision": "刻意保留多项 L1 硬阻断与未确认 L2 复核项用于验证阻断态退出码与报告渲染",
+      "reason": "确保测试套件覆盖阻断态 spec.md 完整错误与复核清单输出"
+    }
+  ],
+  "acks": [],
+  "asset_bible": {
+    "characters": [
+      {
+        "id": "CHAR_COMMUTER",
+        "name": "林敏",
+        "invariants": [
+          "30岁女性上班族，卡其色防泼水风衣，短马尾，肩背深灰防水电脑包"
+        ],
+        "state_timeline": [
+          {
+            "at": "S01",
+            "state": "刚走出地铁站台遇到急骤横风暴雨"
+          }
+        ],
+        "voice_id": "zh_female_crisp_mid",
+        "reference_authority": {
+          "character": "CHAR_COMMUTER_v1.png"
+        }
+      }
+    ],
+    "locations": [
+      {
+        "id": "LOC_SUBWAY_EXIT",
+        "name": "雨夜地铁口广场",
+        "invariants": [
+          "湿滑深灰花岗岩地砖，暴雨倾盆，路灯与车尾灯在积水路面拉出红黄倒影"
+        ],
+        "state_timeline": [
+          {
+            "at": "S01",
+            "state": "晚高峰横风暴雨正烈"
+          }
+        ],
+        "voice_id": null,
+        "reference_authority": {
+          "street": "LOC_SUBWAY_EXIT_rain_v1.png"
+        }
+      }
+    ],
+    "props": [
+      {
+        "id": "PROP_UMBRELLA",
+        "name": "雨盾 S9 折叠伞",
+        "invariants": [
+          "深墨绿疏水伞面，哑光碳纤维八骨结构，圆柱磨砂防滑伞柄带单手开合钮"
+        ],
+        "state_timeline": [
+          {
+            "at": "S01",
+            "state": "单手弹开迎向横风"
+          }
+        ],
+        "voice_id": null,
+        "reference_authority": {
+          "umbrella": "PROP_UMBRELLA_v1.png"
+        }
+      }
+    ]
+  },
+  "shots": [
+    {
+      "shot_id": "S01",
+      "start_sec": 0,
+      "end_sec": 7,
+      "duration_sec": 7,
+      "shot_intent": "展示暴雨横风下开伞瞬间（故意包含未声明资产、口型冲突、空洞视觉词与否定运镜词）",
+      "in_frame_assets": [
+        "CHAR_COMMUTER",
+        "LOC_SUBWAY_EXIT",
+        "PROP_UMBRELLA",
+        "PROP_UNDECLARED_LIGHT"
+      ],
+      "keyframe_spec": "4K 电影级雨夜中景，林敏站在湿滑花岗岩台阶上撑开深墨绿雨盾 S9 折叠伞，路人伞面在狂风里翻折。",
+      "motion_spec": {
+        "action_delta": "林敏拇指按下单手开合钮，八根碳纤维伞骨迅速撑开顶住横风。",
+        "camera_move": "固定机位，不要推拉，禁止镜头抖动。",
+        "action_beats": 2,
+        "entry_state": "伞身收拢握于右手。",
+        "end_state": "伞面完全展开稳稳挡住斜吹雨帘。",
+        "continuation_mode": "cold_open"
+      },
+      "dialogue": [
+        {
+          "speaker": "CHAR_COMMUTER",
+          "text": "这阵横风连站都站不稳。",
+          "is_off_frame": true,
+          "mouth_visible": true,
+          "delivery_cues": "微喘急促"
+        }
+      ],
+      "voiceover": null,
+      "sfx_ambience": "暴雨拍打伞面噼啪声与地铁口呼啸横风。",
+      "music_cue": "紧凑低频鼓点。",
+      "overlays": [],
+      "source_provenance": "agent_authored"
+    },
+    {
+      "shot_id": "S02",
+      "start_sec": 7,
+      "end_sec": 15,
+      "duration_sec": 8,
+      "shot_intent": "特写伞骨卸力并收尾（故意包含图文泄露、商业空词与总时长不匹配）",
+      "in_frame_assets": [
+        "CHAR_COMMUTER",
+        "LOC_SUBWAY_EXIT",
+        "PROP_UMBRELLA"
+      ],
+      "keyframe_spec": "仰拍伞内结构特写，飓风抗折骨架 在湿润街灯逆光下泛出碳纤维纹路，疏水伞面将水珠弹飞。",
+      "motion_spec": {
+        "action_delta": "狂风压弯伞骨十度后迅速回弹归位，林敏淡定走进夜色街灯。",
+        "camera_move": "跟随伞柄平稳侧移。",
+        "action_beats": 2,
+        "entry_state": "伞骨受风微弯。",
+        "end_state": "伞骨回弹笔直，水珠成串滑落。",
+        "continuation_mode": "cut_on_action"
+      },
+      "dialogue": [],
+      "voiceover": {
+        "text": "以颠覆性革新赋能通勤闭环，雨夜再大也不狼狈。",
+        "start_sec": 7.5,
+        "end_sec": 14.5
+      },
+      "sfx_ambience": "雨珠滚落声与渐远的街道车流。",
+      "music_cue": "合成器弦乐淡出。",
+      "overlays": [
+        {
+          "text": "飓风抗折骨架",
+          "x": 0.5,
+          "y": 0.8
+        }
+      ],
+      "source_provenance": "agent_authored"
+    }
+  ]
+}

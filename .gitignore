@@ -1,0 +1,11 @@
+.DS_Store
+Thumbs.db
+Desktop.ini
+node_modules/
+*.log
+*.tmp
+*.temp
+*.bak
+*.swp
+.tmp/
+.scratch/

@@ -1,0 +1,18 @@
+{
+  "name": "turbo-studio",
+  "version": "1.0.0",
+  "description": "Zero-dependency, model-agnostic, AIGC-first video script and director-level production spec Skill (15s-15min, zh/en/bilingual)",
+  "author": {
+    "name": "XuanWeiHo"
+  },
+  "repository": "https://github.com/XuanWeiHo/turbo-studio",
+  "license": "MIT",
+  "keywords": [
+    "aigc",
+    "video-script",
+    "storyboard",
+    "production-spec",
+    "agent-skill",
+    "bilingual"
+  ]
+}

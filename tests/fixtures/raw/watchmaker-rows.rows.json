@@ -1,0 +1,31 @@
+{
+  "rows": [
+    {
+      "row_id": "W01",
+      "text": "这根蓝钢游丝比头发细一半，[停顿]却管着整块表每天的准头。",
+      "visual_note": "十倍目镜下的摆轮游丝匀速呼吸，蓝钢在冷白台灯下泛出微光",
+      "duration_sec": 5,
+      "translation": "Thinner than half a human hair, this blued hairspring governs the entire watch."
+    },
+    {
+      "row_id": "W02",
+      "text": "校表仪偏快三秒，铜镊子只拨动游丝快慢针半根毫厘。",
+      "visual_note": "黄铜镊尖贴近快慢针微移，校表仪波形由斜线渐归水平",
+      "duration_sec": 6,
+      "translation": "Running three seconds fast, brass tweezers nudge the regulator pin by a hair's breadth."
+    },
+    {
+      "row_id": "W03",
+      "text": "",
+      "visual_note": "【纯声画留白】表盖旋紧，秒针平稳扫过漆面刻度",
+      "duration_sec": 3
+    },
+    {
+      "row_id": "W04",
+      "text": "听见两万八千八百次均匀滴答，这块老表又能走上十年。",
+      "visual_note": "修表师摘下目镜将表轻放胡桃木绒盘，听筒传出清脆均匀节拍",
+      "duration_sec": 5,
+      "translation": "At twenty-eight thousand eight hundred steady ticks, this watch runs another decade."
+    }
+  ]
+}

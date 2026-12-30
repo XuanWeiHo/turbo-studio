@@ -1,0 +1,289 @@
+{
+  "schema_version": "1.0",
+  "title": "1310°C 的沉默守夜｜景德镇青瓷窑变光学测温仪 / 1310°C Silent Vigil — Celadon Kiln Optical Pyrometer",
+  "entry_mode": "from_scratch",
+  "mode": "hybrid",
+  "language": "bilingual",
+  "tone_anchor": "温热静谧的匠人纪实与冷峻工业精度并置：让窑火橘光与蓝宝石镜头在同一双眼睛下呼吸 / Warm kiln-side documentary restraint paired with cold optical precision, letting flame glow and sapphire glass share one watchful breath.",
+  "target_duration_sec": 32,
+  "aspect_ratio": "16:9",
+  "edit_permission": "faithful",
+  "rejected_stock_solution": "拒绝煽情古筝慢动作、空泛非遗情怀旁白，以及蓝光全息数据特效淹没手工瓷器的老套路。",
+  "hero_moment": "凌晨两点四十分，老窑工眼瞳里映着观火孔橘白火焰，紧贴孔沿夹着的蓝宝石光学探头同步跳出 1307.4°C 还原拐点，老人指腹顺着黄铜阀轮轻拧半格，天亮开窑青釉透出细密冰裂。",
+  "active_template": null,
+  "template_data": null,
+  "safe_zones": {
+    "top": 0.08,
+    "right": 0.06,
+    "bottom": 0.12,
+    "left": 0.06
+  },
+  "phase_hashes": {
+    "concept": "551af2eda833b15f580206b53f0e508ebde53ed741eb27f5835c5d1683da42aa",
+    "assets": "4d4acac038cd1bf59ccc05c2c5df0db36f282743890147c65fc4e241bf98f554",
+    "shots": "e89315f1cc845790cd5b6ee63cc25ef5c152cdb3fafd1ce126987335956b79a2",
+    "retired_ids": []
+  },
+  "decision_log": [
+    {
+      "timestamp": "2026-12-29T10:25:00Z",
+      "phase": "concept",
+      "decision": "采用老窑工肉眼观火与蓝宝石光学探头并肩守夜的双轨叙事，拒绝“机器替代老师傅”的俗套对立",
+      "reason": "混合赛道需让人物戏剧与产品实证合一：探头不是夺走手艺，而是替老窑工把三度拐点稳稳钉在数字上"
+    }
+  ],
+  "acks": [],
+  "asset_bible": {
+    "characters": [
+      {
+        "id": "CHAR_ZHOU",
+        "name": "周师傅 / Master Zhou",
+        "invariants": [
+          "61岁景德镇老窑工，瘦削晒黑面容，短灰寸头，洗旧藏蓝粗布工装外套与微焦边缘的米色帆布护袖",
+          "左手虎口有一道浅色旧烫痕，鼻梁架一副细金属老花镜挂在胸口棉绳上"
+        ],
+        "state_timeline": [
+          {
+            "at": "S01",
+            "state": "站在耐火砖窑体侧面，额角微微渗汗，双目紧盯圆形观火孔"
+          },
+          {
+            "at": "S03",
+            "state": "右手拇指与食指稳稳捏住黄铜煤气阀轮边缘，凝神倾听火焰啸声"
+          },
+          {
+            "at": "S04",
+            "state": "晨光里戴白棉手套托起刚出窑的梅子青瓷碗，神情平静舒展"
+          }
+        ],
+        "voice_id": "zh_en_warm_craftsman_baritone",
+        "reference_authority": {
+          "character_sheet": "CHAR_ZHOU_sheet_v1.png",
+          "hands_scar": "CHAR_ZHOU_hands_v1.png"
+        }
+      }
+    ],
+    "locations": [
+      {
+        "id": "LOC_KILN_SHED",
+        "name": "景德镇砖木窑房 / Jingdezhen Brick Kiln Shed",
+        "invariants": [
+          "烟熏深褐耐火砖窑墙，腰高位置开有一只直径八厘米的圆形观火孔，孔内翻涌橘白色高温火焰",
+          "窑侧铁架码满青灰色待烧素坯，屋梁垂下一盏落灰的旧白炽灯，清晨东侧木格窗透入冷灰天光"
+        ],
+        "state_timeline": [
+          {
+            "at": "S01",
+            "state": "凌晨两点夜暗沉沉，窑孔橘白火光在砖墙与人脸拉出浓重暖影"
+          },
+          {
+            "at": "S04",
+            "state": "凌晨六点冷蓝晨光斜照进窑房，耐火砖窑门敞开，瓷坯青釉温润反光"
+          }
+        ],
+        "voice_id": null,
+        "reference_authority": {
+          "kiln_night_day": "LOC_KILN_SHED_dual_lighting_v1.png"
+        }
+      }
+    ],
+    "props": [
+      {
+        "id": "PROP_PYROMETER",
+        "name": "曜尺 P1 光学高温探头 / YaoChi P1 Optical Pyrometer",
+        "invariants": [
+          "长 14 厘米阳极氧化钛灰圆柱光学测温仪，前端嵌透明蓝宝石保护镜片，中段带红色滚花锁紧环",
+          "通过白色耐高温陶瓷夹臂固定在观火孔右沿三厘米处，尾端单色琥珀 OLED 屏清晰显示实测读数"
+        ],
+        "state_timeline": [
+          {
+            "at": "S01",
+            "state": "已稳固夹持于观火孔旁，蓝宝石镜片映着橘白火舌"
+          },
+          {
+            "at": "S03",
+            "state": "琥珀色 OLED 读数从 1310.6°C 精准落至 1307.4°C 并闪亮一点稳态绿灯"
+          }
+        ],
+        "voice_id": null,
+        "reference_authority": {
+          "device_cad": "PROP_PYROMETER_v1.png"
+        }
+      },
+      {
+        "id": "PROP_GAS_VALVE",
+        "name": "黄铜煤气调节阀轮 / Brass Kiln Gas Valve",
+        "invariants": [
+          "直径 12 厘米包浆黄铜五辐手轮，轮缘刻有五道手涂白色油漆刻度线，连接深灰铸铁供气管"
+        ],
+        "state_timeline": [
+          {
+            "at": "S03",
+            "state": "白漆刻度线顺时针精准微转半格，与铸铁管基准红点对齐"
+          }
+        ],
+        "voice_id": null,
+        "reference_authority": {
+          "valve_detail": "PROP_GAS_VALVE_v1.png"
+        }
+      }
+    ]
+  },
+  "shots": [
+    {
+      "shot_id": "S01",
+      "start_sec": 0,
+      "end_sec": 5,
+      "duration_sec": 5,
+      "shot_intent": "建立凌晨窑房的灼热寂静，将老窑工的眼睛与蓝宝石测温镜头并置在观火孔两侧",
+      "in_frame_assets": [
+        "CHAR_ZHOU",
+        "LOC_KILN_SHED",
+        "PROP_PYROMETER"
+      ],
+      "keyframe_spec": "贴近耐火砖墙的侧面中近景，观火孔涌出耀眼橘白火光；左侧周师傅穿藏蓝粗布工装俯身凝视火焰，右侧曜尺 P1 钛灰圆柱探头借白色陶瓷夹臂平行对准孔心，蓝宝石镜面映着跳动火光。",
+      "motion_spec": {
+        "action_delta": "窑火在孔内猛地一暗又泛白，周师傅抬手用米色帆布护袖轻拭眉骨热汗，目光一刻未离火色变化。",
+        "camera_move": "极慢平行推进 6 厘米，同时将老人眼瞳火影与蓝宝石镜片收入同一浅景深层面。",
+        "action_beats": 2,
+        "entry_state": "周师傅静立观火孔左侧，火光稳定映亮半边脸颊。",
+        "end_state": "帆布袖口落下，火焰色调开始由亮橘转为微青白。",
+        "continuation_mode": "cold_open"
+      },
+      "dialogue": [],
+      "voiceover": {
+        "text": "凌晨两点，窑火踏进最脆的三度区间。",
+        "translation": "At two a.m., the kiln enters its narrow window.",
+        "start_sec": 0.2,
+        "end_sec": 4.8
+      },
+      "sfx_ambience": "耐火砖窑内低沉浑厚的煤气燃烧轰鸣，间歇夹杂瓷匣钵受热发出的细脆微响。",
+      "music_cue": "深沉低音大提琴单长音轻托环境窑声。",
+      "overlays": [],
+      "qa_watch": "确认蓝宝石探头位于观火孔外侧三厘米安全间距，避免接触明火。",
+      "source_provenance": "agent_authored"
+    },
+    {
+      "shot_id": "S02",
+      "start_sec": 5,
+      "end_sec": 16,
+      "duration_sec": 11,
+      "head_handle_sec": 0.5,
+      "tail_handle_sec": 0.5,
+      "shot_intent": "让老窑工亲口道出三度容差的残酷代价，再切换探头非接触测温原理，让戏剧张力与工业实证咬合",
+      "in_frame_assets": [
+        "CHAR_ZHOU",
+        "LOC_KILN_SHED",
+        "PROP_PYROMETER"
+      ],
+      "keyframe_spec": "近景正侧面切过观火孔暖光，周师傅眼眶微红、眼神专注，背景铁架上的素坯轮廓浸在暖影里；前景右下角是曜尺 P1 尾端清晰亮起的琥珀色单色 OLED 屏。",
+      "staging": "前半拍焦点落在周师傅嘴唇与眼瞳火光，后半拍焦点无缝拉至前景 OLED 屏幕数字跳动。",
+      "motion_spec": {
+        "action_delta": "周师傅开口说完话后偏头瞥了一眼 OLED 屏，屏幕上的琥珀数字从 1311.2 缓缓回落，红外准星稳稳锁在观火孔中心。",
+        "camera_move": "机位稳如三脚架，仅在第六秒执行一次克制的前后焦面转换，从人物眼神过渡到钛灰机身与琥珀读数。",
+        "action_beats": 3,
+        "entry_state": "焦点在周师傅脸部，窑火映出均匀橘光，OLED 屏虚化在前景。",
+        "end_state": "焦点锐利锁住曜尺 P1 红色滚花环与琥珀色实时数字屏。",
+        "continuation_mode": "match_cut"
+      },
+      "dialogue": [
+        {
+          "speaker": "CHAR_ZHOU",
+          "text": "火色发白发青，差三度整窑冰裂就全废了。",
+          "translation": "When flame shifts pale, three degrees ruins the whole batch.",
+          "is_off_frame": false,
+          "mouth_visible": true,
+          "delivery_cues": "压低嗓音，带赣东北口音沉稳节奏，像在跟窑火对话"
+        }
+      ],
+      "voiceover": {
+        "text": "蓝宝石探头紧贴孔沿，不碰明火读出实时釉温。",
+        "translation": "The sapphire lens reads glaze heat right beside the spyhole.",
+        "start_sec": 10.5,
+        "end_sec": 15.5
+      },
+      "sfx_ambience": "窑火啸声随气压细微升高，探头内部发出一声极短促清脆的滴答采样提示。",
+      "music_cue": "加入节拍克制的低频木鱼与金属泛音，呼应读数跳动。",
+      "overlays": [
+        {
+          "text": "1307.4°C｜还原拐点锁定",
+          "translation": "1307.4°C | Reduction Inflection Locked",
+          "x": 0.76,
+          "y": 0.2
+        }
+      ],
+      "qa_watch": "确认双语字幕区与右上角数据叠加错开，不遮挡 OLED 实体屏幕。",
+      "source_provenance": "source_fact"
+    },
+    {
+      "shot_id": "S03",
+      "start_sec": 16,
+      "end_sec": 22,
+      "duration_sec": 6,
+      "parent": "S02",
+      "shot_intent": "纯动作高潮：老手与光学仪表在半格阀轮上完成精准对齐",
+      "in_frame_assets": [
+        "CHAR_ZHOU",
+        "LOC_KILN_SHED",
+        "PROP_PYROMETER",
+        "PROP_GAS_VALVE"
+      ],
+      "keyframe_spec": "极近特写对准包浆黄铜五辐煤气阀轮与白色油漆刻度线，周师傅左手虎口旧烫痕清晰可见，指腹已扣紧黄铜轮缘；背景虚化的曜尺 P1 尾端稳态绿灯刚好亮起。",
+      "motion_spec": {
+        "action_delta": "周师傅手指沉稳发力，将黄铜阀轮顺时针精确拧过半格白漆刻度直到对准基准红点，随即松手静止两秒倾听窑内火焰降调。",
+        "camera_move": "紧贴黄铜阀轮侧方微弧摇移 5 度，捕捉金属包浆反光与手部青筋发力细节。",
+        "action_beats": 2,
+        "entry_state": "白漆刻度停在红点左侧半格，周师傅手指刚搭上轮缘。",
+        "end_state": "白漆刻度与红点严丝合缝对齐，窑火低啸声由尖转沉。",
+        "continuation_mode": "cut_on_action"
+      },
+      "dialogue": [],
+      "voiceover": null,
+      "sfx_ambience": "黄铜阀杆转动的沉实金属阻尼声，紧接着窑内燃气火焰由尖锐嘶鸣转入温厚低吼。",
+      "music_cue": "节奏音收束为一声清亮瓷器共鸣泛音。",
+      "overlays": [],
+      "qa_watch": "左手虎口浅色烫痕与黄铜阀轮五道白漆刻度保持一致。",
+      "source_provenance": "agent_authored"
+    },
+    {
+      "shot_id": "S04",
+      "start_sec": 22,
+      "end_sec": 32,
+      "duration_sec": 10,
+      "shot_intent": "清晨开窑交付结果：用梅子青瓷碗细密冰裂的冷暖反差完成情感与技术双重落版",
+      "in_frame_assets": [
+        "CHAR_ZHOU",
+        "LOC_KILN_SHED",
+        "PROP_PYROMETER"
+      ],
+      "keyframe_spec": "冷蓝晨光斜切进敞开的砖木窑房，周师傅戴白棉手套稳稳托起一只刚出窑的梅子青瓷碗举向木格窗光；右侧工作台安静放着取下待检的曜尺 P1 钛灰探头，两者在清冷晨光中静静并排。",
+      "motion_spec": {
+        "action_delta": "周师傅手指微微倾斜瓷碗让晨光扫过润泽青釉，细密清脆的开片声连续响起，他低头端详半秒露出极克制的浅笑。",
+        "camera_move": "缓慢后移 15 厘米，让前景梅子青釉光、台面上的曜尺 P1 与整座安静冷却的砖窑共同入画。",
+        "action_beats": 3,
+        "entry_state": "周师傅双手托碗靠近晨光，釉面尚带余温反光。",
+        "end_state": "梅子青釉冰裂纹理在侧逆光下通透清晰，下方暗部平稳承托双语落版。",
+        "continuation_mode": "time_lapse_dissolve"
+      },
+      "dialogue": [],
+      "voiceover": {
+        "text": "天亮开窑，梅子青釉面透出细密冰裂，经验与光学刻度严丝合缝。",
+        "translation": "By dawn, plum-green glaze reveals fine crackle where hand and lens agree.",
+        "start_sec": 22.8,
+        "end_sec": 31.2
+      },
+      "sfx_ambience": "瓷碗冷却时一连串清脆细小的“叮——噼啪”釉面开片声，远处清晨山鸟轻鸣。",
+      "music_cue": "清透弦乐与微弱瓷片泛音温和收尾。",
+      "overlays": [
+        {
+          "text": "曜尺 P1｜非接触光学窑温仪",
+          "translation": "YaoChi P1 | Non-Contact Optical Kiln Pyrometer",
+          "x": 0.5,
+          "y": 0.82
+        }
+      ],
+      "qa_watch": "保持从凌晨暖暗到清晨冷灰的色温大跨度转场干净自然，不压灰梅子青釉色。",
+      "source_provenance": "agent_authored"
+    }
+  ]
+}

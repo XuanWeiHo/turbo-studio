@@ -1,0 +1,30 @@
+{
+  "name": "turbo-studio-marketplace",
+  "owner": {
+    "name": "XuanWeiHo"
+  },
+  "metadata": {
+    "description": "Zero-dependency, model-agnostic, AIGC-first video script and director-level production spec Skill",
+    "version": "1.0.0"
+  },
+  "plugins": [
+    {
+      "name": "turbo-studio",
+      "source": "./",
+      "description": "Zero-dependency, model-agnostic, AIGC-first video script and director-level production spec Skill (15s-15min, zh/en/bilingual)",
+      "version": "1.0.0",
+      "author": {
+        "name": "XuanWeiHo"
+      },
+      "license": "MIT",
+      "keywords": [
+        "aigc",
+        "video-script",
+        "storyboard",
+        "production-spec",
+        "agent-skill",
+        "bilingual"
+      ]
+    }
+  ]
+}

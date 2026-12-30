@@ -1,0 +1,378 @@
+{
+  "schema_version": "1.0",
+  "title": "百年菲涅尔透镜守夜｜潮间带灯塔保养实录",
+  "entry_mode": "from_script",
+  "mode": "hybrid",
+  "language": "zh",
+  "tone_anchor": "深沉、含盐雾湿度与黄铜机械重量的夜间纪实诗意，完整尊重 SRT 真实时码窗口与两段三秒静默间隙",
+  "target_duration_sec": 26.5,
+  "aspect_ratio": "16:9",
+  "edit_permission": "faithful",
+  "rejected_stock_solution": "拒绝给“一百二十年”硬配老照片幻灯片、拒绝用宏大航拍大海替代灯塔内部真实的机械擦拭与触感。",
+  "visual_spine": "以灯塔顶层三米高的黄铜菲涅尔玻璃棱镜为唯一视觉中轴，随守塔人检查水银槽、轻推两吨玻璃环、鹿皮拭盐雾与通电点亮四个物理节拍，把两段真实静默留给齿轮啮合与擦镜声。",
+  "locked_source": {
+    "format": "srt",
+    "source_file": "lighthouse-lens-timed.srt",
+    "baseline_hash": "5f8a685af675d64e6596b87168fc698617550dd21ae2c53e10de74ff569b6d41",
+    "check_locked_copy": false,
+    "rows": [
+      {
+        "row_id": "R01",
+        "text": "海岬高塔里的铜架棱镜，一百二十年没停过一晚。",
+        "start_sec": 1,
+        "end_sec": 5.5
+      },
+      {
+        "row_id": "R02",
+        "text": "两吨重的玻璃环浮在水银槽上，(音效:机械咔嗒声)单手轻推就能匀速转动。",
+        "start_sec": 8.5,
+        "end_sec": 14
+      },
+      {
+        "row_id": "R03",
+        "text": "守塔人每晚用鹿皮擦去盐雾，[停顿]让三十公里外的货轮认清航道。",
+        "start_sec": 17,
+        "end_sec": 23.5
+      },
+      {
+        "row_id": "R04",
+        "text": "灯亮起，黑海切出一道光柱。",
+        "start_sec": 23.5,
+        "end_sec": 26.5
+      }
+    ]
+  },
+  "active_template": null,
+  "template_data": null,
+  "safe_zones": null,
+  "phase_hashes": {
+    "concept": "51f37de49e1e9cd78fca30e33c483bc6b2e0dc20dba6e625be0ef19d3bdf9ddc",
+    "assets": "0bd6f103831c99d1221b7da37bc49710b3de470b12bdd84844437902a01243e8",
+    "shots": "116e3e8d10a50025ac60f427d3979c84644a9bc1e2cef01911d0910aab7482d3",
+    "retired_ids": []
+  },
+  "decision_log": [
+    {
+      "timestamp": "2026-12-29T10:50:00Z",
+      "phase": "shots",
+      "decision": "为 SRT 中 05.5–08.5s 与 14.0–17.0s 两段真实静默间隙各自保留 3 秒纯声画镜头（S02、S04）",
+      "reason": "尊重真实字幕时间窗口与听觉留白，让水银槽齿轨轻响与鹿皮擦玻璃声独立呼吸"
+    }
+  ],
+  "acks": [],
+  "asset_bible": {
+    "characters": [
+      {
+        "id": "CHAR_HE",
+        "name": "老何（守塔人）",
+        "invariants": [
+          "58岁守塔技师，深海蓝厚羊毛海员高领毛衣配深褐防水帆布工具马甲，银白鬓角",
+          "右手常握一块柔软米黄色旧鹿皮擦镜布，左手腕戴复古夜光表盘机械表"
+        ],
+        "state_timeline": [
+          {
+            "at": "S01",
+            "state": "手提暖黄检修工作灯踏上灯塔玻璃灯室铁梯"
+          },
+          {
+            "at": "S03",
+            "state": "单掌稳推黄铜棱镜立柱测试水银浮槽阻力"
+          },
+          {
+            "at": "S05",
+            "state": "俯身贴近棱镜玻璃环用米黄鹿皮细细拭去盐霜"
+          }
+        ],
+        "voice_id": "zh_male_deep_documentary",
+        "reference_authority": {
+          "keeper_ref": "CHAR_HE_lighthouse_v1.png"
+        }
+      }
+    ],
+    "locations": [
+      {
+        "id": "LOC_LANTERN_ROOM",
+        "name": "海岬石塔顶层圆形灯室",
+        "invariants": [
+          "直径四米的圆柱形玻璃灯室，黑色铸铁菱形窗格映着漆黑夜海与漂浮海雾，地面为深灰防滑花纹铁板",
+          "中央底座为环形铸铁水银浮槽与黄铜齿轮传动机座，灯室外隐约可见翻涌白浪"
+        ],
+        "state_timeline": [
+          {
+            "at": "S01",
+            "state": "主灯尚未通电，全室仅靠一盏检修手灯与月色蓝灰海雾照明"
+          },
+          {
+            "at": "S06",
+            "state": "高功率灯丝点亮瞬间，数道笔直暖白光柱刺透玻璃窗格切开漆黑夜海"
+          }
+        ],
+        "voice_id": null,
+        "reference_authority": {
+          "lantern_room": "LOC_LANTERN_ROOM_night_v1.png"
+        }
+      }
+    ],
+    "props": [
+      {
+        "id": "PROP_FRESNEL_LENS",
+        "name": "一等黄铜架菲涅尔玻璃棱镜",
+        "invariants": [
+          "高三米、重两吨的多层同心圆环光学玻璃棱镜阵列，嵌在氧化深金黄铜骨架内，底座浸于银亮液态水银环形槽中"
+        ],
+        "state_timeline": [
+          {
+            "at": "S01",
+            "state": "静止伫立在冷蓝夜色中，玻璃棱边凝着一层薄薄白雾盐膜"
+          },
+          {
+            "at": "S03",
+            "state": "在水银浮槽上顺滑无阻地缓缓匀速旋转"
+          },
+          {
+            "at": "S06",
+            "state": "中心灯丝亮起耀眼暖白强光，多层玻璃棱镜将光线聚合成笔直海面光柱"
+          }
+        ],
+        "voice_id": null,
+        "reference_authority": {
+          "fresnel_cad": "PROP_FRESNEL_LENS_v1.png"
+        }
+      },
+      {
+        "id": "PROP_CHAMOIS",
+        "name": "米黄色旧鹿皮擦镜布",
+        "invariants": [
+          "边缘自然起毛的巴掌大小米黄色真鹿皮拭布，叠成整齐两层用于清洁光学玻璃"
+        ],
+        "state_timeline": [
+          {
+            "at": "S04",
+            "state": "紧贴棱镜曲面缓缓滑过，身后留下一道晶亮透彻的无雾光带"
+          }
+        ],
+        "voice_id": null,
+        "reference_authority": {
+          "chamois_ref": "PROP_CHAMOIS_v1.png"
+        }
+      }
+    ]
+  },
+  "shots": [
+    {
+      "shot_id": "S01",
+      "start_sec": 0,
+      "end_sec": 5.5,
+      "duration_sec": 5.5,
+      "source_row_ids": [
+        "R01"
+      ],
+      "shot_intent": "含 1 秒片头静默雾笛起势，随后在 1.0–5.5s 真实时码内展现三米高的百年黄铜菲涅尔棱镜全貌",
+      "in_frame_assets": [
+        "CHAR_HE",
+        "LOC_LANTERN_ROOM",
+        "PROP_FRESNEL_LENS"
+      ],
+      "keyframe_spec": "低角度广角仰拍圆形玻璃灯室内部，三米高的多层同心圆菲涅尔玻璃棱镜与氧化黄铜骨架居中耸立；窗外是深蓝夜海与薄雾，老何穿深蓝羊毛海员毛衣提着暖黄检修手灯正从铁梯口现身。",
+      "motion_spec": {
+        "action_delta": "第一秒铁室唯有夜海风声与远方雾笛；老何稳步走近棱镜底座，手中检修灯暖光缓缓扫过百年前铸造的深金黄铜铆钉与同心玻璃棱环。",
+        "camera_move": "缓慢仰摇 10 度掠过层层叠叠的同心光学玻璃环，彰显两吨庞然机械的静谧威严。",
+        "action_beats": 2,
+        "entry_state": "黑蓝灯室寂静无声，棱镜在月光下泛冷银轮廓。",
+        "end_state": "暖黄检修灯光落在底座黄铜骨架与水银槽边缘。",
+        "continuation_mode": "cold_open"
+      },
+      "dialogue": [],
+      "voiceover": {
+        "text": "海岬高塔里的铜架棱镜，一百二十年没停过一晚。",
+        "start_sec": 1,
+        "end_sec": 5.5,
+        "source_row_ids": [
+          "R01"
+        ]
+      },
+      "sfx_ambience": "厚玻璃窗外低沉潮汐风声，片头零点三秒处一声遥远低频海岬雾笛，铁靴踩上防滑花纹铁板的实响。",
+      "music_cue": "极克制的深沉管风琴低音铺底。",
+      "overlays": [],
+      "qa_watch": "保留 0.0–1.0s 开场一秒真实静默，确保旁白严格对齐 SRT 1.0–5.5s。",
+      "source_provenance": "source_fact"
+    },
+    {
+      "shot_id": "S02",
+      "start_sec": 5.5,
+      "end_sec": 8.5,
+      "duration_sec": 3,
+      "source_row_ids": [
+        "R01"
+      ],
+      "shot_intent": "SRT 第一段真实 3 秒静默间隙（5.5–8.5s）：贴近环形铸铁槽凝视液态水银倒影与黄铜齿轨咬合",
+      "in_frame_assets": [
+        "LOC_LANTERN_ROOM",
+        "PROP_FRESNEL_LENS"
+      ],
+      "keyframe_spec": "极近微距俯拍环形铸铁浮槽内部，银亮沉重的液态水银如镜面般倒映着上方黄铜骨架线条，一侧黄铜齿轮组在暖黄检修灯斜照下泛出细腻油光。",
+      "motion_spec": {
+        "action_delta": "水银液面随灯塔高空海风泛起极其微弱的镜面涟漪，下方黄铜棘轮轻轻咬合发出一声清脆机械落位响。",
+        "camera_move": "极慢平行贴槽滑移 5 厘米，镜面反光顺着银色水银弧线滑过。",
+        "action_beats": 1,
+        "entry_state": "银亮水银槽面静止倒映黄铜铆钉。",
+        "end_state": "黄铜齿轮啮合就位，镜面细纹迅速平复。",
+        "continuation_mode": "match_cut"
+      },
+      "dialogue": [],
+      "voiceover": null,
+      "sfx_ambience": "清脆沉实的黄铜棘轮咬合声，灯室高空玻璃轻震风鸣。",
+      "music_cue": "管风琴低音收至几不可闻，突出纯机械静默间隙。",
+      "overlays": [],
+      "qa_watch": "严格覆盖 SRT 5.5–8.5s 真实无声间隙，无旁白。",
+      "source_provenance": "source_fact"
+    },
+    {
+      "shot_id": "S03",
+      "start_sec": 8.5,
+      "end_sec": 14,
+      "duration_sec": 5.5,
+      "source_row_ids": [
+        "R02"
+      ],
+      "shot_intent": "SRT 第 2 句（8.5–14.0s）：展现守塔人单掌轻推两吨重玻璃环在水银槽上顺滑旋转的惊人反差",
+      "in_frame_assets": [
+        "CHAR_HE",
+        "LOC_LANTERN_ROOM",
+        "PROP_FRESNEL_LENS"
+      ],
+      "keyframe_spec": "中景平视棱镜腰部与水银浮槽交界处，老何立于左侧，戴着夜光机械表的左手微微伸出，单掌平贴在氧化深金黄铜主立柱上。",
+      "motion_spec": {
+        "action_delta": "老何单掌不费力地向前轻轻一推随即抽手，重达两吨的多层玻璃棱镜阵列发出短促机械咔嗒声，在水银槽上以丝滑均匀角速度开始缓缓旋转，多层折射光斑依次扫过老何肩头。",
+        "camera_move": "固定略微低角中景，让两吨玻璃棱镜自行从前景平稳划过镜头前缘。",
+        "action_beats": 2,
+        "entry_state": "老何左掌平贴静止的黄铜主立柱。",
+        "end_state": "庞大玻璃棱镜匀速自转，一排同心折射波纹流过灯室墙面。",
+        "continuation_mode": "cut_on_action"
+      },
+      "dialogue": [],
+      "voiceover": {
+        "text": "两吨重的玻璃环浮在水银槽上，(音效:机械咔嗒声)单手轻推就能匀速转动。",
+        "start_sec": 8.5,
+        "end_sec": 14,
+        "source_row_ids": [
+          "R02"
+        ]
+      },
+      "sfx_ambience": "短促厚重的底座机械咔嗒一声，随即化为近乎无摩擦的轻柔液态滑转低鸣。",
+      "music_cue": "大提琴温柔拉出匀速三拍长音呼应棱镜旋转角速度。",
+      "overlays": [],
+      "qa_watch": "单掌轻推后手臂干脆撤离，体现真实浮力低阻，避免显得费力僵硬。",
+      "source_provenance": "source_fact"
+    },
+    {
+      "shot_id": "S04",
+      "start_sec": 14,
+      "end_sec": 17,
+      "duration_sec": 3,
+      "source_row_ids": [
+        "R02"
+      ],
+      "shot_intent": "SRT 第二段真实 3 秒静默间隙（14.0–17.0s）：贴近棱镜玻璃面看鹿皮拭去白雾盐霜",
+      "in_frame_assets": [
+        "CHAR_HE",
+        "LOC_LANTERN_ROOM",
+        "PROP_FRESNEL_LENS",
+        "PROP_CHAMOIS"
+      ],
+      "keyframe_spec": "极近侧逆光特写对准菲涅尔棱镜弧形玻璃棱条，表面覆着一层薄薄海盐白霜；老何右手握紧叠齐的米黄色旧鹿皮拭布，布面刚压上最外层玻璃曲面。",
+      "motion_spec": {
+        "action_delta": "米黄鹿皮沿着弯曲玻璃棱条平稳滑行二十厘米，布后立刻露出一道晶莹通透、毫无雾翳的干净玻璃带。",
+        "camera_move": "镜头紧贴玻璃曲面平行随布面缓缓右移，突出擦前薄雾与擦后澄澈的反差。",
+        "action_beats": 1,
+        "entry_state": "整段玻璃棱条泛着一层细碎海盐雾翳。",
+        "end_state": "鹿皮滑过处玻璃澄澈如水，清晰映出窗外漆黑海天交界线。",
+        "continuation_mode": "audio_bridge"
+      },
+      "dialogue": [],
+      "voiceover": null,
+      "sfx_ambience": "细腻干爽的柔软鹿皮擦过厚光学玻璃发出的“沙——吱”声，窗外潮声平稳。",
+      "music_cue": "大提琴暂歇，留出三秒纯拭镜声景。",
+      "overlays": [],
+      "qa_watch": "严格覆盖 SRT 14.0–17.0s 真实静默间隙，保持鹿皮米黄色与起毛边缘一致。",
+      "source_provenance": "source_fact"
+    },
+    {
+      "shot_id": "S05",
+      "start_sec": 17,
+      "end_sec": 23.5,
+      "duration_sec": 6.5,
+      "parent": "S04",
+      "source_row_ids": [
+        "R03"
+      ],
+      "shot_intent": "SRT 第 3 句（17.0–23.5s）：从擦净的棱镜切向外海远方货轮微弱航行灯，把保养动作与三十公里外的航道连成一体",
+      "in_frame_assets": [
+        "CHAR_HE",
+        "LOC_LANTERN_ROOM",
+        "PROP_FRESNEL_LENS",
+        "PROP_CHAMOIS"
+      ],
+      "keyframe_spec": "过肩中近景越过老何深蓝毛衣肩头与擦得晶莹的菲涅尔玻璃环望向灯室菱形铁窗之外；漆黑海平线尽头浮着两点极微小的红绿货轮航行灯。",
+      "motion_spec": {
+        "action_delta": "老何顺手将鹿皮布折好塞回帆布马甲口袋，左手扶住铸铁窗框静望海平线两秒，随后转身走向中央控制电闸箱将右手搭上黄铜总开关扳手。",
+        "camera_move": "先在老何肩头定格拉焦至远海红绿微光，再柔和横移跟到他握住黄铜电闸扳手的背影。",
+        "action_beats": 3,
+        "entry_state": "老何擦完最后一道玻璃棱边，海平线航行微灯在远方闪烁。",
+        "end_state": "老何右手稳稳扣住黄铜电闸扳手，灯室内屏息待亮。",
+        "continuation_mode": "match_cut"
+      },
+      "dialogue": [],
+      "voiceover": {
+        "text": "守塔人每晚用鹿皮擦去盐雾，[停顿]让三十公里外的货轮认清航道。",
+        "start_sec": 17,
+        "end_sec": 23.5,
+        "source_row_ids": [
+          "R03"
+        ]
+      },
+      "sfx_ambience": "帆布口袋轻摩声、沉稳铁板脚步两声、老式机械闸盒弹簧蓄力的清脆预备声。",
+      "music_cue": "弦乐低音区开始蓄势缓升，等待闸刀合上。",
+      "overlays": [],
+      "qa_watch": "远海货轮仅保留极细微红绿航行灯点，克制真实不过度提亮夜海。",
+      "source_provenance": "source_fact"
+    },
+    {
+      "shot_id": "S06",
+      "start_sec": 23.5,
+      "end_sec": 26.5,
+      "duration_sec": 3,
+      "source_row_ids": [
+        "R04"
+      ],
+      "shot_intent": "SRT 第 4 句（23.5–26.5s）终局绽放：黄铜闸刀合拢，暖白光柱刺透夜雾横扫漆黑海面",
+      "in_frame_assets": [
+        "LOC_LANTERN_ROOM",
+        "PROP_FRESNEL_LENS"
+      ],
+      "keyframe_spec": "灯室外略低角度中远景，海岬石塔顶层圆形玻璃灯室居中耸立于黑海夜雾之中，内部菲涅尔棱镜中心灯丝刚好在零点一秒内由暗红骤然跃升为耀眼暖白。",
+      "motion_spec": {
+        "action_delta": "多层同心玻璃棱镜将强光骤然收束成两道笔直厚实的暖白光柱，刺透海岬黑雾匀速横扫过下方暗涌白浪，照亮远方幽暗海面。",
+        "camera_move": "定机位稳稳停在海风微雾里，目送笔直暖白光柱缓缓划过整个漆黑夜空。",
+        "action_beats": 1,
+        "entry_state": "灯室灯丝瞬间引燃暖白强光，光束刚触及菱形铁窗。",
+        "end_state": "两道笔直厚实的暖白光柱匀速横切过漆黑夜海与海雾。",
+        "continuation_mode": "lighting_reveal"
+      },
+      "dialogue": [],
+      "voiceover": {
+        "text": "灯亮起，黑海切出一道光柱。",
+        "start_sec": 23.5,
+        "end_sec": 26.5,
+        "source_row_ids": [
+          "R04"
+        ]
+      },
+      "sfx_ambience": "厚重黄铜电闸“咔哒”合拢声、电流低频轻嗡迅速融进辽阔沉稳的海浪拍礁声。",
+      "music_cue": "饱满清亮的一声弦乐与铜管五度和声稳稳托起光柱后渐入海声。",
+      "overlays": [],
+      "qa_watch": "确保暖白光束由菲涅尔棱镜真实折射而出，边缘带自然海雾散射层次。",
+      "source_provenance": "source_fact"
+    }
+  ]
+}

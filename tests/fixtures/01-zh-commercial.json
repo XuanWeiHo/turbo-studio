@@ -1,0 +1,326 @@
+{
+  "schema_version": "1.0",
+  "title": "默磨 M2 便携静音咖啡研磨杯｜凌晨五点十分",
+  "entry_mode": "from_scratch",
+  "mode": "commercial_info",
+  "language": "zh",
+  "tone_anchor": "克制、生活化、带一点凌晨合租屋里轻手轻脚的真实屏息感，用声压物理对比讲清静音表现而非参数堆砌",
+  "target_duration_sec": 25,
+  "aspect_ratio": "16:9",
+  "edit_permission": "faithful",
+  "rejected_stock_solution": "拒绝俗套的咖啡豆慢动作飞溅、阳光早晨微笑举杯与半透明参数雷达图，改为合租屋凌晨五点研磨不吵醒熟睡橘猫的物理实证。",
+  "hero_moment": "凌晨五点十分，研磨杯启动瞬间，紧挨杯身放在不锈钢台面上的满杯清水纹丝不动，半透磨砂隔断外侧蜷在窗台垫上的橘猫耳朵只轻轻颤了半毫米便继续呼噜。",
+  "hook_variants": [
+    {
+      "id": "H1",
+      "label": "满水杯静音实证开场",
+      "opening_visual": "凌晨五点十分暖黄橱柜灯带下，一只盛满清水的厚底玻璃杯紧贴哑光炭黑研磨杯放置，电子钟数字跳到 05:10。",
+      "opening_line": "凌晨五点，合租屋全静着。",
+      "target_hook_sec": 3
+    },
+    {
+      "id": "H2",
+      "label": "隔断外橘猫耳尖开场",
+      "opening_visual": "磨砂玻璃隔断外侧，一只橘白短毛猫蜷在灰绒垫上熟睡，耳尖白毛随呼吸起伏，隔断内透出暖黄厨房微光。",
+      "opening_line": "吵醒它，谁也别想喝咖啡。",
+      "target_hook_sec": 3
+    }
+  ],
+  "active_template": null,
+  "template_data": null,
+  "safe_zones": {
+    "top": 0.08,
+    "right": 0.06,
+    "bottom": 0.14,
+    "left": 0.06
+  },
+  "phase_hashes": {
+    "concept": "d0b8b096230088966d5a25fe245a43c26230fbb0a0725e4079c43a5f53242eed",
+    "assets": "942cafa6389b8e2049b186b2d60d37ddade6958665b30c0e024999875c953639",
+    "shots": "05dc6e0f9e580177e4072b83d70ac9fc370c48ba29b6ae997b9472e17aa0f3d4",
+    "retired_ids": [
+      "S99"
+    ]
+  },
+  "decision_log": [
+    {
+      "timestamp": "2026-12-29T10:00:00Z",
+      "phase": "concept",
+      "decision": "放弃清晨阳光咖啡馆设定，锁定凌晨五点十分合租公寓厨房与熟睡橘猫作为单一声压参照系",
+      "reason": "用满杯清水与浅睡猫耳构成静音观看即可秒懂的物理实证，比抽象分贝口号更有可信度"
+    },
+    {
+      "timestamp": "2026-12-29T10:05:00Z",
+      "phase": "assets",
+      "decision": "全片控制在 1 名角色、1 只橘猫、1 处紧凑厨房场景与 2 件核心道具",
+      "reason": "保持单主参照权清晰，确保各镜台面反光、橘猫耳尖白毛与滚花铝壳外观零漂移"
+    }
+  ],
+  "acks": [],
+  "asset_bible": {
+    "characters": [
+      {
+        "id": "CHAR_CHEN",
+        "name": "陈屿",
+        "invariants": [
+          "28岁男性建筑绘图员，短黑发微乱，深灰纯棉长袖卫衣袖口挽至小臂中段",
+          "左手腕戴细黑胶带机械表，手指修长且食指外侧贴有一小条米色透气胶布"
+        ],
+        "state_timeline": [
+          {
+            "at": "S01",
+            "state": "刚结束通宵绘图，肩背略微松弛，轻手轻脚站到不锈钢吧台前"
+          },
+          {
+            "at": "S04",
+            "state": "闻到浅烘豆热香后嘴角微微放松，单手稳稳注水手冲"
+          }
+        ],
+        "voice_id": "zh_male_calm_whisper",
+        "reference_authority": {
+          "face_and_hair": "CHAR_CHEN_turnaround_v1.png",
+          "hands_and_watch": "CHAR_CHEN_hands_detail_v1.png"
+        }
+      },
+      {
+        "id": "CHAR_CAT",
+        "name": "橘猫团子",
+        "invariants": [
+          "成年橘白短毛猫，左耳完整，右耳尖有一撮指甲盖大小的纯白毛",
+          "蜷卧在浅灰色粗针织猫垫中央，尾巴严严实实盖住鼻尖"
+        ],
+        "state_timeline": [
+          {
+            "at": "S03",
+            "state": "在隔断外窗台垫上沉睡，右耳尖微动半毫米后恢复平稳呼噜"
+          },
+          {
+            "at": "S04",
+            "state": "依旧保持原姿势熟睡，胸口随缓慢呼吸微微起伏"
+          }
+        ],
+        "voice_id": null,
+        "reference_authority": {
+          "coat_and_ear": "CHAR_CAT_sleeping_ref_v1.png"
+        }
+      }
+    ],
+    "locations": [
+      {
+        "id": "LOC_KITCHEN",
+        "name": "凌晨合租屋吧台厨房",
+        "invariants": [
+          "拉丝不锈钢窄台面，上方悬一排 2700K 暖黄橱柜灯带，深蓝夜色透过百叶窗缝隙透入",
+          "台面右侧立着一道半透明长虹磨砂玻璃隔断，隔断外侧是铺着浅灰猫垫的窗台"
+        ],
+        "state_timeline": [
+          {
+            "at": "S01",
+            "state": "厨房仅亮一条橱柜灯带，周围暗部沉静"
+          },
+          {
+            "at": "S04",
+            "state": "细嘴手冲壶腾起一缕白色水汽，暖黄灯带照亮咖啡液面"
+          }
+        ],
+        "voice_id": null,
+        "reference_authority": {
+          "lighting_and_layout": "LOC_KITCHEN_night_master_v1.png"
+        }
+      }
+    ],
+    "props": [
+      {
+        "id": "PROP_MOMO_M2",
+        "name": "默磨 M2 静音研磨杯",
+        "invariants": [
+          "高 18 厘米哑光炭黑阳极氧化铝圆柱机身，腰部有一圈细密菱形滚花防滑环",
+          "顶部配磁吸式圆润黑盖与一颗微弱暖白环形电源指示灯，底部为磨砂半透咖啡粉仓"
+        ],
+        "state_timeline": [
+          {
+            "at": "S01",
+            "state": "静置在不锈钢台面中央，电源灯熄灭，豆仓已装好，磁吸盖悬在仓口上方"
+          },
+          {
+            "at": "S02",
+            "state": "电源环亮起柔和暖白光，内部静音锥刀平稳低频运转"
+          },
+          {
+            "at": "S04",
+            "state": "磨砂粉仓已空，均匀的浅褐色中细咖啡粉在滤杯内"
+          }
+        ],
+        "voice_id": null,
+        "reference_authority": {
+          "product_cad_ortho": "PROP_MOMO_M2_ortho_v2.png"
+        }
+      },
+      {
+        "id": "PROP_WATER_GLASS",
+        "name": "满水厚底玻璃杯",
+        "invariants": [
+          "高 9 厘米无花纹透明厚底直身玻璃杯，清水加注至距杯口两毫米处形成微凸液面张力"
+        ],
+        "state_timeline": [
+          {
+            "at": "S01",
+            "state": "紧贴默磨 M2 左侧三厘米放置，水面平静如镜"
+          },
+          {
+            "at": "S02",
+            "state": "研磨杯启动后水面仅在杯壁边缘荡起极微弱的一圈细纹随即归于平滑"
+          }
+        ],
+        "voice_id": null,
+        "reference_authority": {
+          "glass_prop": "PROP_WATER_GLASS_ref_v1.png"
+        }
+      }
+    ]
+  },
+  "shots": [
+    {
+      "shot_id": "S01",
+      "start_sec": 0,
+      "end_sec": 3,
+      "duration_sec": 3,
+      "shot_intent": "建立凌晨五点合租屋的屏息安静氛围，把研磨杯与满水杯放到同一张台面上建立视觉悬念",
+      "in_frame_assets": [
+        "CHAR_CHEN",
+        "LOC_KITCHEN",
+        "PROP_MOMO_M2",
+        "PROP_WATER_GLASS"
+      ],
+      "keyframe_spec": "中近景平视不锈钢台面，2700K 暖黄橱柜灯带垂直打亮哑光炭黑默磨 M2 与左侧紧贴放置的满水玻璃杯；背景深蓝百叶窗微露夜色，右侧长虹磨砂玻璃透出窗台安静轮廓，陈屿右手的磁吸盖悬在豆仓上方。",
+      "staging": "默磨 M2 与满水玻璃杯间距控制在三厘米内，让同一台面成为震动传导的诚实载体。",
+      "motion_spec": {
+        "action_delta": "陈屿松开指尖，磁吸盖轻轻吸合在豆仓上。",
+        "camera_move": "极慢水平微推 4 厘米，焦点牢牢锁在满水玻璃杯微凸的液面与研磨杯滚花铝环之间。",
+        "action_beats": 1,
+        "entry_state": "磁吸盖悬在豆仓上方，满水杯液面完全静止。",
+        "end_state": "磁吸盖严密吸合，陈屿拇指悬停在顶部电源键上方两厘米处。",
+        "continuation_mode": "cold_open"
+      },
+      "dialogue": [],
+      "voiceover": {
+        "text": "凌晨五点，合租屋全静着。",
+        "start_sec": 0.2,
+        "end_sec": 2.9
+      },
+      "sfx_ambience": "极轻的冰箱低频待机底噪，磁吸盖轻轻落位的一声轻嗒。",
+      "music_cue": "全程留白，用真实环境静谧放大细微动作声。",
+      "overlays": [],
+      "qa_watch": "核对满水杯液面高度与研磨杯滚花纹理，保持暗部层次干净。",
+      "source_provenance": "agent_authored"
+    },
+    {
+      "shot_id": "S02",
+      "start_sec": 3,
+      "end_sec": 12,
+      "duration_sec": 9,
+      "head_handle_sec": 0.5,
+      "tail_handle_sec": 0.5,
+      "shot_intent": "核心实证镜头：按下研磨开关，用紧挨杯身的满水玻璃杯表面纹丝不动直观证明悬浮硅胶减震与低噪运转",
+      "in_frame_assets": [
+        "CHAR_CHEN",
+        "LOC_KITCHEN",
+        "PROP_MOMO_M2",
+        "PROP_WATER_GLASS"
+      ],
+      "keyframe_spec": "贴近台面的低角度特写，前景左侧是透明厚底满水玻璃杯的微凸液面，右侧是默磨 M2 顶部电源环与菱形滚花腰身，陈屿左手腕黑胶手表与食指米色胶布清晰可见，拇指悬在电源按键正上方。",
+      "motion_spec": {
+        "action_delta": "陈屿拇指按下电源键，暖白环形灯亮起；随后双手完全离开台面，满水玻璃杯水面在启动瞬间仅沿杯壁掠过一毫米微纹，半秒后恢复如镜，下方磨砂粉仓内浅褐咖啡粉缓缓积高。",
+        "camera_move": "机位贴台面缓慢右移 10 厘米，从清澈静止的水面倒影平滑掠过亮起的暖白电源环与逐渐蓄满的粉仓。",
+        "action_beats": 3,
+        "entry_state": "陈屿拇指悬于电源键上方，电源灯熄灭，玻璃杯水面静止。",
+        "end_state": "暖白电源灯稳定常亮，满水杯液面平滑反光，磨砂粉仓已积起半仓均匀细粉。",
+        "continuation_mode": "match_cut"
+      },
+      "dialogue": [],
+      "voiceover": {
+        "text": "无刷马达悬在硅胶减震环里。按下开关，紧挨杯身的水面纹丝不动。",
+        "start_sec": 3.6,
+        "end_sec": 11.4
+      },
+      "sfx_ambience": "低沉柔和的研磨轻嗡声维持在极轻耳语量级，伴随细碎豆壳被匀切的低频沙沙声。",
+      "music_cue": "加入极轻单音木质马林巴节奏点，贴合低频研磨韵律。",
+      "overlays": [
+        {
+          "text": "实测声压 41 dB",
+          "x": 0.78,
+          "y": 0.22
+        }
+      ],
+      "qa_watch": "确认陈屿双手松开后水杯水面保持平滑，避免水花乱晃破坏实证。",
+      "source_provenance": "source_fact"
+    },
+    {
+      "shot_id": "S03",
+      "start_sec": 12,
+      "end_sec": 17,
+      "duration_sec": 5,
+      "parent": "S02",
+      "shot_intent": "情绪记忆锤镜头：静音留白 5 秒，切到隔断外侧熟睡橘猫的右耳尖，用生命体微反应完成终极静音说服",
+      "in_frame_assets": [
+        "CHAR_CAT",
+        "LOC_KITCHEN"
+      ],
+      "keyframe_spec": "贴近窗台猫垫的浅景深特写，长虹磨砂玻璃隔断在背景左侧柔和泛出厨房暖黄光斑，橘猫团子蜷在浅灰粗针织垫中央沉睡，右耳尖那撮纯白毛清晰落于焦平面内。",
+      "motion_spec": {
+        "action_delta": "隔断内持续传来轻柔低频研磨声，橘猫右耳尖轻轻向前偏转半毫米又松弛回落，尾巴依旧稳稳盖住鼻尖，胸口匀速起伏继续深睡。",
+        "camera_move": "手持呼吸感极轻定格，焦点死守右耳尖白毛随呼吸的细微起伏。",
+        "action_beats": 2,
+        "entry_state": "橘猫双耳松弛下垂，隔断后暖黄厨房灯光稳定。",
+        "end_state": "右耳尖微动后恢复垂落，橘猫沉睡姿势丝毫未变。",
+        "continuation_mode": "cut_on_action"
+      },
+      "dialogue": [],
+      "voiceover": null,
+      "sfx_ambience": "隔断后低频研磨声进一步衰减成近似远处翻书的微响，叠加橘猫清晰平稳的细小呼噜声。",
+      "music_cue": "马林巴音符自然收停，只留猫呼噜声与极轻研磨底声。",
+      "overlays": [],
+      "qa_watch": "橘猫右耳尖白毛位置与毛色须严格对齐资产参考，动作克制在半毫米级。",
+      "source_provenance": "agent_authored"
+    },
+    {
+      "shot_id": "S04",
+      "start_sec": 17,
+      "end_sec": 25,
+      "duration_sec": 8,
+      "shot_intent": "收束落版：展示均匀细粉与热气升腾的凌晨第一杯手冲，在背景熟睡橘猫的陪伴下自然落品牌名",
+      "in_frame_assets": [
+        "CHAR_CHEN",
+        "CHAR_CAT",
+        "LOC_KITCHEN",
+        "PROP_MOMO_M2"
+      ],
+      "keyframe_spec": "中景横跨吧台与磨砂隔断边缘，前景默磨 M2 的空粉仓搁在滤杯旁，咖啡粉表面平整，陈屿手里的细嘴壶悬在粉床上方；隔断外窗台上的橘猫团子在暖暗背景里依然蜷睡如初。",
+      "motion_spec": {
+        "action_delta": "陈屿稳稳绕圈注入热水，深琥珀色咖啡液匀速滴入玻璃分享壶，白雾沿着暖黄橱柜灯带缓缓上升，陈屿轻轻吐出一口气端起温热咖啡杯。",
+        "camera_move": "镜头缓慢后拉 18 厘米，将前景手冲热气、台面上的默磨 M2 与背景熟睡橘猫纳入同一安静空间。",
+        "action_beats": 3,
+        "entry_state": "磨砂粉仓静置于滤杯旁，手冲壶嘴悬停在干粉上方。",
+        "end_state": "陈屿指腹贴着温热玻璃杯壁轻抿一口，背景橘猫继续沉睡，画面下方留出清晰负空间落字幕。",
+        "continuation_mode": "audio_bridge"
+      },
+      "dialogue": [],
+      "voiceover": {
+        "text": "四十秒磨完十八克浅烘豆，热气刚冒出来，窗台上的猫还在打呼噜。",
+        "start_sec": 17.5,
+        "end_sec": 24.4
+      },
+      "sfx_ambience": "细水柱注入咖啡粉层的柔和沙沙声，陶瓷杯轻放不锈钢台面的低钝闷响。",
+      "music_cue": "温暖干净的原声尼龙吉他拨出两个清澈和弦后轻柔消散。",
+      "overlays": [
+        {
+          "text": "默磨 M2｜磁吸静音锥刀",
+          "x": 0.5,
+          "y": 0.8
+        }
+      ],
+      "qa_watch": "确认下部 0.80 高度留足暗部衬托白色品牌字卡，陈屿左手食指胶布保持连贯。",
+      "source_provenance": "agent_authored"
+    }
+  ]
+}

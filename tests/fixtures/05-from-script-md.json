@@ -1,0 +1,358 @@
+{
+  "schema_version": "1.0",
+  "title": "Cold-Proofing & Sourdough Crust — Artisanal Bakery Micro-Explainer",
+  "entry_mode": "from_script",
+  "mode": "commercial_info",
+  "language": "en",
+  "tone_anchor": "Tactile, flour-dusted craft documentary; lets steam, dough skin, and crust sound prove food science without sterile lab animations.",
+  "target_duration_sec": 25,
+  "aspect_ratio": "16:9",
+  "edit_permission": "faithful",
+  "rejected_stock_solution": "Rejects animated molecular sugar diagrams, generic smiling cafe customers, and disconnected stock montage of flour falling in slow motion.",
+  "visual_spine": "Track one crescent razor-scored ridge on a single country sourdough boule across four thermal phases—cold condensation under linen, razor score parting, cast-iron steam burst, and amber blisters crackling on a black wire rack.",
+  "locked_source": {
+    "format": "md-table",
+    "source_file": "sourdough-ferment-script.md",
+    "baseline_hash": "5b0494353b623ab25bc2b2e744270251e0defcfb627a16f746e726f21d695955",
+    "check_locked_copy": false,
+    "rows": [
+      {
+        "row_id": "1",
+        "text": "Cold-proofing overnight [pause] transforms more than yeast speed.",
+        "visual_note": "Baker lifts linen couche off a chilled proofing basket; condensation beads on dough skin",
+        "duration_sec": 4
+      },
+      {
+        "row_id": "2",
+        "text": "Twelve cold hours let flour enzymes break starch into simple sugars. Those sugars blister fast once dough hits cast iron.",
+        "visual_note": "Razor blade scores a clean crescent ridge; open Dutch oven releases a thick plume of white steam",
+        "duration_sec": 10
+      },
+      {
+        "row_id": "3",
+        "text": "",
+        "visual_note": "[Silent sound-design beat] Fresh loaf rests on wire rack; amber blisters crackle audibly as steam escapes",
+        "duration_sec": 3
+      },
+      {
+        "row_id": "4",
+        "text": "That crisp crackle on the wire rack (sfx: oven crackle) is pure patience baked into the crust.",
+        "visual_note": "Close macro of dark mahogany blistered ear cracking gently on the wire rack",
+        "duration_sec": 8
+      }
+    ]
+  },
+  "active_template": null,
+  "template_data": null,
+  "safe_zones": {
+    "top": 0.08,
+    "right": 0.06,
+    "bottom": 0.14,
+    "left": 0.06
+  },
+  "phase_hashes": {
+    "concept": "7c45409c6b1dafc011a346ebec0a8c1aad0fcb665dbaed6512852646a6b3f1b3",
+    "assets": "b9d50a5a3a8d2f14b1a5da495fa5016b42472fdfce40fbdec02769480680394d",
+    "shots": "313fd9528e0f0e3fe4b4204b431946402af41621aed1f8b374e63c6c14f5ac9a",
+    "retired_ids": []
+  },
+  "decision_log": [
+    {
+      "timestamp": "2026-12-29T10:45:00Z",
+      "phase": "shots",
+      "decision": "Split 10-second Row 2 across S02 (scoring at cold table) and S03 (cast-iron steam burst) while keeping Row 3 strictly silent",
+      "reason": "Separates cold enzymatic prep from 250°C thermal reaction without altering a single locked word"
+    }
+  ],
+  "acks": [],
+  "asset_bible": {
+    "characters": [
+      {
+        "id": "CHAR_ELENA",
+        "name": "Elena Morris",
+        "invariants": [
+          "38-year-old artisan baker, flour-dusted forearms, rolled oatmeal linen apron strap, small copper ring on left thumb"
+        ],
+        "state_timeline": [
+          {
+            "at": "S01",
+            "state": "Peeling cool damp linen cloth away from chilled rattan proofing basket"
+          },
+          {
+            "at": "S03",
+            "state": "Wearing charred canvas oven mitts lifting heavy matte-black Dutch oven lid"
+          }
+        ],
+        "voice_id": "en_female_warm_narrator",
+        "reference_authority": {
+          "hands_apron": "CHAR_ELENA_bakery_v1.png"
+        }
+      }
+    ],
+    "locations": [
+      {
+        "id": "LOC_BAKERY_BENCH",
+        "name": "Pre-Dawn Stone-Flour Bakery Bench",
+        "invariants": [
+          "Worn beechwood butcher-block bench dusted with coarse rye flour, cool blue pre-dawn window light from left contrasting warm amber deck-oven glow on right"
+        ],
+        "state_timeline": [
+          {
+            "at": "S01",
+            "state": "Cool morning light reveals fine chill condensation across the floured bench"
+          },
+          {
+            "at": "S04",
+            "state": "Black steel cooling wire rack set beside warm oven glow as steam curls upward"
+          }
+        ],
+        "voice_id": null,
+        "reference_authority": {
+          "bench_light": "LOC_BAKERY_BENCH_v1.png"
+        }
+      }
+    ],
+    "props": [
+      {
+        "id": "PROP_BOULE",
+        "name": "Country Sourdough Boule",
+        "invariants": [
+          "900-gram round stone-milled wheat sourdough loaf, concentric rice-flour basket rings on skin, single deep crescent slash across upper shoulder"
+        ],
+        "state_timeline": [
+          {
+            "at": "S01",
+            "state": "Chilled raw dough resting in rattan banneton, taut pale skin dotted with tiny cold dew beads"
+          },
+          {
+            "at": "S02",
+            "state": "Turned onto parchment sheet; curved razor blade opens a crisp pale crescent ridge"
+          },
+          {
+            "at": "S04",
+            "state": "Baked deep mahogany-amber crust covered in glossy translucent micro-blisters and tall crispy ear"
+          }
+        ],
+        "voice_id": null,
+        "reference_authority": {
+          "boule_stages": "PROP_BOULE_stages_v1.png"
+        }
+      },
+      {
+        "id": "PROP_DUTCH_OVEN",
+        "name": "Matte-Black Cast-Iron Dutch Oven",
+        "invariants": [
+          "Seasoned matte-black heavy cast-iron round pot with brass lid knob and flour smudges along rim"
+        ],
+        "state_timeline": [
+          {
+            "at": "S03",
+            "state": "Piping hot pot lid lifted clear, releasing dense white steam plume around rising crust"
+          }
+        ],
+        "voice_id": null,
+        "reference_authority": {
+          "dutch_oven": "PROP_DUTCH_OVEN_v1.png"
+        }
+      }
+    ]
+  },
+  "shots": [
+    {
+      "shot_id": "S01",
+      "start_sec": 0,
+      "end_sec": 4,
+      "duration_sec": 4,
+      "source_row_ids": [
+        "1"
+      ],
+      "shot_intent": "Honor Row 1 visual note: reveal cold overnight dough skin with crisp morning condensation beads",
+      "in_frame_assets": [
+        "CHAR_ELENA",
+        "LOC_BAKERY_BENCH",
+        "PROP_BOULE"
+      ],
+      "keyframe_spec": "Overhead angled close-up on the flour-dusted beechwood bench in cool pre-dawn window light; Elena's flour-speckled hands grip the corner of a coarse beige linen couche draped over a chilled rattan proofing basket.",
+      "motion_spec": {
+        "action_delta": "Elena peels back the cool linen cloth smoothly, exposing the taut chilled sourdough skin ringed in white rice flour and glistening with microscopic cold condensation beads.",
+        "camera_move": "Gentle downward settle 6 cm toward the chilled dough curve as the linen lifts away.",
+        "action_beats": 1,
+        "entry_state": "Linen cloth covers the rattan basket on the beechwood bench.",
+        "end_state": "Linen folded aside; chilled taut boule skin gleams in cool morning window light.",
+        "continuation_mode": "cold_open"
+      },
+      "dialogue": [],
+      "voiceover": {
+        "text": "Cold-proofing overnight [pause] transforms more than yeast speed.",
+        "start_sec": 0.2,
+        "end_sec": 3.9,
+        "source_row_ids": [
+          "1"
+        ]
+      },
+      "sfx_ambience": "Soft dry rustle of heavy linen cloth lifting off chilled wicker, quiet pre-dawn bakery hum.",
+      "music_cue": "Minimal felt-piano pulse enters softly.",
+      "overlays": [],
+      "qa_watch": "Keep concentric rice-flour basket rings crisp on cold dough surface.",
+      "source_provenance": "source_fact"
+    },
+    {
+      "shot_id": "S02",
+      "start_sec": 4,
+      "end_sec": 10,
+      "duration_sec": 6,
+      "source_row_ids": [
+        "2"
+      ],
+      "shot_intent": "First half of Row 2: carve the signature crescent ridge cleanly across firm cold-proofed dough",
+      "in_frame_assets": [
+        "CHAR_ELENA",
+        "LOC_BAKERY_BENCH",
+        "PROP_BOULE"
+      ],
+      "keyframe_spec": "Low side close-up across the chilled round boule resting on crinkled parchment; Elena's right fingers hold a wooden-handle curved lame razor poised at a 30-degree angle against the pale floured dome.",
+      "motion_spec": {
+        "action_delta": "Elena draws the curved steel razor blade across the chilled dough shoulder in one decisive crescent arc; the firm cold skin holds razor-sharp edges as the pale inner crumb parts cleanly.",
+        "camera_move": "Smooth lateral glide following the steel blade arc across the dough surface.",
+        "action_beats": 2,
+        "entry_state": "Intact floured boule dome on parchment with curved blade touching the left shoulder.",
+        "end_state": "Clean deep crescent score spans the dome with sharp beveled lip ready for oven spring.",
+        "continuation_mode": "cut_on_action"
+      },
+      "dialogue": [],
+      "voiceover": {
+        "text": "Twelve cold hours let flour enzymes break starch into simple sugars.",
+        "start_sec": 4.2,
+        "end_sec": 9.8,
+        "source_row_ids": [
+          "2"
+        ]
+      },
+      "sfx_ambience": "Clean whisper of stainless steel razor slicing taut chilled dough skin.",
+      "music_cue": "Warm acoustic guitar arpeggio joins the felt piano.",
+      "overlays": [
+        {
+          "text": "12h @ 4°C Cold Retard",
+          "x": 0.78,
+          "y": 0.2
+        }
+      ],
+      "qa_watch": "Keep copper ring on Elena's left thumb steady while holding parchment edge.",
+      "source_provenance": "source_fact"
+    },
+    {
+      "shot_id": "S03",
+      "start_sec": 10,
+      "end_sec": 14,
+      "duration_sec": 4,
+      "parent": "S02",
+      "source_row_ids": [
+        "2"
+      ],
+      "shot_intent": "Second half of Row 2: cut on the crescent ridge straight into scorching cast iron and steam-fed blistering",
+      "in_frame_assets": [
+        "CHAR_ELENA",
+        "LOC_BAKERY_BENCH",
+        "PROP_BOULE",
+        "PROP_DUTCH_OVEN"
+      ],
+      "keyframe_spec": "Tight medium close-up on the seasoned matte-black cast-iron Dutch oven pulled onto a cork trivet under warm amber oven spill; Elena's charred canvas oven mitts grip the brass lid knob.",
+      "motion_spec": {
+        "action_delta": "Elena lifts the heavy cast-iron lid smoothly away; a dense white steam plume billows upward, parting to reveal the expanded golden-amber crescent ear dotted with glossy heat blisters.",
+        "camera_move": "Subtle push-in through the curling white steam onto the raised golden crescent ear.",
+        "action_beats": 1,
+        "entry_state": "Closed matte-black Dutch oven resting on trivet with mitts gripping brass knob.",
+        "end_state": "Lid cleared; tall blistered golden crescent crust emerges sharply through rising steam.",
+        "continuation_mode": "match_cut"
+      },
+      "dialogue": [],
+      "voiceover": {
+        "text": "Those sugars blister fast once dough hits cast iron.",
+        "start_sec": 10,
+        "end_sec": 14,
+        "source_row_ids": [
+          "2"
+        ]
+      },
+      "sfx_ambience": "Heavy cast-iron clink followed by an immediate airy whoosh of trapped baking steam.",
+      "music_cue": "Warm cello harmonic swells briefly with the steam plume.",
+      "overlays": [],
+      "qa_watch": "Align the crescent ear angle in S03 directly with the razor score arc in S02.",
+      "source_provenance": "source_fact"
+    },
+    {
+      "shot_id": "S04",
+      "start_sec": 14,
+      "end_sec": 17,
+      "duration_sec": 3,
+      "source_row_ids": [
+        "3"
+      ],
+      "shot_intent": "Row 3 silent sound-design beat: 3 seconds of pure crust-singing micro-crackles on the cooling wire rack",
+      "in_frame_assets": [
+        "LOC_BAKERY_BENCH",
+        "PROP_BOULE"
+      ],
+      "keyframe_spec": "Macro side view of the deep mahogany-amber sourdough boule resting on a matte-black steel cooling wire rack; fine translucent steam ribbons drift off the blistered ear against a dark stone oven background.",
+      "motion_spec": {
+        "action_delta": "Two thin hairline fissures spider quietly across the glossy amber blisters on the crust ridge as hot inner vapor escapes into cool morning air.",
+        "camera_move": "Locked macro lens holding dead still on the glistening blisters as micro-cracks appear.",
+        "action_beats": 1,
+        "entry_state": "Freshly baked mahogany boule steaming quietly on black steel wire rack.",
+        "end_state": "Fine spiderweb hairline cracks trace across the blistered amber ear.",
+        "continuation_mode": "audio_bridge"
+      },
+      "dialogue": [],
+      "voiceover": null,
+      "sfx_ambience": "Dry, delicate, unmistakable symphony of freshly baked sourdough crust singing and crackling loudly in crisp room silence.",
+      "music_cue": "Music drops out completely for three full seconds so crust crackle commands full attention.",
+      "overlays": [],
+      "qa_watch": "Preserve Row 3 empty voiceover and 3-second silent acoustic highlight.",
+      "source_provenance": "source_fact"
+    },
+    {
+      "shot_id": "S05",
+      "start_sec": 17,
+      "end_sec": 25,
+      "duration_sec": 8,
+      "source_row_ids": [
+        "4"
+      ],
+      "shot_intent": "Deliver Row 4 payoff: linger on the dark mahogany blistered ear and warm flour-dusted bench for a tactile closing hold",
+      "in_frame_assets": [
+        "CHAR_ELENA",
+        "LOC_BAKERY_BENCH",
+        "PROP_BOULE"
+      ],
+      "keyframe_spec": "Close macro angled across the mahogany blistered crescent ear on the black wire rack; morning window light grazes translucent amber bubbles while Elena's flour-dusted knuckles rest calmly on the beechwood bench behind.",
+      "motion_spec": {
+        "action_delta": "Elena taps the curved blistered ear lightly once with a bare knuckle, producing a hollow crisp knock, then pulls back gently as thin final steam wisps fade across dark beechwood.",
+        "camera_move": "Slow 12 cm pullback across the floured bench, opening dark negative space below the wire rack for end title.",
+        "action_beats": 2,
+        "entry_state": "Macro focus locked on crackling mahogany blisters along the raised ear.",
+        "end_state": "Whole glistening country boule centered cleanly above dark wood lower margin.",
+        "continuation_mode": "slow_pullback"
+      },
+      "dialogue": [],
+      "voiceover": {
+        "text": "That crisp crackle on the wire rack (sfx: oven crackle) is pure patience baked into the crust.",
+        "start_sec": 17.3,
+        "end_sec": 24.6,
+        "source_row_ids": [
+          "4"
+        ]
+      },
+      "sfx_ambience": "Hollow crisp knuckle tap on caramelized crust, fading delicate blister pops, soft morning street calm.",
+      "music_cue": "Single warm felt-piano chord resolves cleanly and fades.",
+      "overlays": [
+        {
+          "text": "Stone-Milled Country Sourdough",
+          "x": 0.5,
+          "y": 0.8
+        }
+      ],
+      "qa_watch": "Keep lower wood area unobstructed for x=0.5, y=0.8 title card.",
+      "source_provenance": "source_fact"
+    }
+  ]
+}

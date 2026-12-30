@@ -1,0 +1,34 @@
+{
+  "name": "turbo-studio",
+  "version": "1.0.0",
+  "description": "Zero-dependency, model-agnostic, AIGC-first video script and production spec engine",
+  "license": "MIT",
+  "repository": "https://github.com/XuanWeiHo/turbo-studio",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "agent-skill",
+    "claude-code",
+    "codex",
+    "cursor",
+    "antigravity",
+    "aigc",
+    "video-script",
+    "storyboard",
+    "production-spec"
+  ],
+  "bin": {
+    "turbo-studio": "./skills/turbo-studio/scripts/turbo-studio.mjs"
+  },
+  "scripts": {
+    "test": "node --test",
+    "selftest": "node skills/turbo-studio/scripts/turbo-studio.mjs selftest",
+    "check-pkg": "node scripts/validate-package.mjs",
+    "sync": "node scripts/sync-skill.mjs",
+    "sync:check": "node scripts/sync-skill.mjs --check",
+    "install:list": "node scripts/sync-skill.mjs --list-targets"
+  }
+}
